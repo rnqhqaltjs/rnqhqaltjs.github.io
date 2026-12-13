@@ -1,0 +1,2273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>안개 속의 킬러조: 42번 국도의 밤</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: #06080c; color: #e5e7eb;
+      font-family: 'Noto Sans KR', system-ui, sans-serif;
+      overflow: hidden;
+    }
+    .font-title { font-family: 'Black Han Sans', 'Noto Sans KR', sans-serif; }
+    .font-serif-kr { font-family: 'Gowun Batang', 'Noto Sans KR', serif; }
+
+    #game-shell {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+      aspect-ratio: 2 / 3;
+      max-height: 92vh;
+      background: #05070b;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.94), 0 0 0 1px rgba(255, 255, 255, 0.1);
+    }
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      transition: filter 0.35s ease;
+    }
+    .film-grain {
+      pointer-events: none; position: absolute; inset: 0; z-index: 11;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px,
+        rgba(0,0,0,0.13) 3px, rgba(0,0,0,0.13) 4px
+      );
+    }
+    .vignette {
+      pointer-events: none; position: absolute; inset: 0; z-index: 12;
+      background: radial-gradient(circle at center, transparent 44%, rgba(0,0,0,0.82) 100%);
+    }
+    .btn-noir {
+      background: linear-gradient(180deg, #1d2230 0%, #10131c 100%);
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 5px 14px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .btn-noir:hover { filter: brightness(1.16); }
+    .btn-noir:active { transform: scale(0.96); }
+
+    .btn-crimson {
+      background: linear-gradient(180deg, #d92638 0%, #7f1220 100%);
+      border: 1px solid rgba(252,165,165,0.35);
+      box-shadow: 0 8px 22px rgba(217,38,56,0.45), inset 0 1px 0 rgba(255,255,255,0.2);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .btn-crimson:hover { filter: brightness(1.12); }
+    .btn-crimson:active { transform: scale(0.95); }
+
+    .btn-amber {
+      background: linear-gradient(180deg, #f5a623 0%, #b4690e 100%);
+      border: 1px solid rgba(254,240,138,0.4);
+      box-shadow: 0 6px 18px rgba(245,166,35,0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .btn-amber:hover { filter: brightness(1.1); }
+    .btn-amber:active { transform: scale(0.95); }
+
+    @keyframes glitch {
+      0%, 91%, 100% { transform: translate(0,0); text-shadow: 0 0 18px rgba(217,38,56,0.75); }
+      93% { transform: translate(-3px, 1px); text-shadow: 3px 0 #d92638, -3px 0 #38bdf8; }
+      95% { transform: translate(3px, -1px); text-shadow: -3px 0 #d92638, 3px 0 #f5a623; }
+      97% { transform: translate(-1px, 2px); text-shadow: 2px 0 #ef4444; }
+    }
+    .glitch-text { animation: glitch 2.6s infinite; }
+
+    .custom-scroll::-webkit-scrollbar { width: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-2 sm:p-3 bg-[#06080c]">
+
+  <!-- 상단 글로벌 바 -->
+  <div class="w-full max-w-[500px] flex items-center justify-between mb-1.5 px-1">
+    <div class="flex items-center gap-2">
+      <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#d92638] animate-pulse"></span>
+      <span class="text-xs font-bold tracking-widest text-zinc-400">ROUTE 42 // NIGHT DRIVE</span>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button id="btn-global-pause" class="hidden btn-noir text-xs px-2.5 py-1 rounded-lg text-zinc-200">⏸ 일시정지</button>
+      <button id="btn-mute" class="btn-noir text-xs px-2.5 py-1 rounded-lg text-zinc-200 flex items-center gap-1">
+        <span id="mute-icon">🔊</span><span id="mute-label">ON</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 메인 게임 쉘 -->
+  <div id="game-shell">
+    <canvas id="game-canvas" width="500" height="750"></canvas>
+    <div class="film-grain"></div>
+    <div class="vignette"></div>
+
+    <!-- =========================================================
+         1. TITLE SCREEN
+    ========================================================== -->
+    <div id="screen-title" class="absolute inset-0 z-30 flex flex-col justify-between p-5 bg-gradient-to-b from-black/70 via-black/35 to-black/90">
+      <div class="flex justify-between items-center text-[11px]">
+        <span class="px-2.5 py-1 rounded bg-black/60 border border-white/10 text-zinc-300 font-bold tracking-wider">
+          JEONGSEON HWY 42
+        </span>
+        <span id="title-autosave-tag" class="text-emerald-400/90 font-medium hidden">● 자동 저장됨</span>
+      </div>
+
+      <div class="text-center my-auto px-1">
+        <div id="title-badge" class="inline-block text-[10px] font-black tracking-[0.22em] uppercase px-3 py-1 rounded-full bg-red-950/75 border border-red-500/40 text-red-300 mb-3">
+          PSYCHOLOGICAL THRILLER & SATIRE
+        </div>
+        <h1 id="main-title" class="font-title text-4xl sm:text-[42px] leading-tight text-white drop-shadow-[0_6px_22px_rgba(0,0,0,0.95)]">
+          안개 속의 킬러조
+        </h1>
+        <p id="main-subtitle" class="mt-1 text-sm sm:text-base font-bold text-[#f5a623] tracking-wide">
+          42번 국도의 밤 (22:30 — 05:30)
+        </p>
+
+        <div class="mt-6 flex flex-col gap-2.5 max-w-[295px] mx-auto">
+          <button id="btn-continue" class="hidden btn-amber w-full py-3 rounded-xl font-black text-sm sm:text-base text-zinc-950 tracking-wide">
+            이어하기 (갓길 기록실)
+          </button>
+          <button id="btn-new-game" class="btn-crimson w-full py-3 rounded-xl font-black text-sm sm:text-base text-white tracking-wide">
+            처음부터 (새 게임)
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-title-archive" class="btn-noir py-2.5 rounded-xl text-xs font-bold text-zinc-200">
+              📁 기억의 파편 (<span id="title-file-count">0</span>/5)
+            </button>
+            <button id="btn-title-endings" class="btn-noir py-2.5 rounded-xl text-xs font-bold text-zinc-200">
+              🎬 엔딩 도감 (<span id="title-ending-count">0</span>/3)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center">
+        <p class="text-[10px] text-zinc-400/90 leading-snug bg-black/60 rounded-lg px-3 py-2 border border-white/10">
+          본 게임은 음주운전의 위험성과 사회적 망각을 풍자하기 위해 제작된 픽션입니다.
+        </p>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         2. ROADSIDE INTERMISSION HUB (갓길 정차 / 기억의 기록실)
+    ========================================================== -->
+    <div id="screen-hub" class="hidden absolute inset-0 z-30 flex flex-col bg-[#080a10]/95 backdrop-blur-md p-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-2.5 mb-3">
+        <div>
+          <div class="text-[10px] font-black tracking-widest text-[#f5a623]">ROADSIDE REST & MEMORY HUB</div>
+          <h2 class="font-title text-xl text-white">갓길 정차 / 기억의 기록실</h2>
+        </div>
+        <div class="text-right">
+          <div class="text-[10px] font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded-full mb-1">
+            ✓ 자동 저장 완료
+          </div>
+          <div class="text-[11px] text-zinc-300 font-bold">현재 시각 <span id="hub-clock" class="text-[#f5a623]">23:00</span></div>
+        </div>
+      </div>
+
+      <!-- 혈중알코올농도 + 기억 해상도 + 정신 상태 -->
+      <div class="bg-black/55 border border-white/10 rounded-xl p-3 mb-3 space-y-2">
+        <div class="flex justify-between text-[11px] font-bold">
+          <span class="text-emerald-400">🍶 혈중알코올농도(BAC): <span id="hub-bac">0.18%</span></span>
+          <span class="text-sky-300">👁️ 기억 해상도: <span id="hub-res-pct">10%</span></span>
+        </div>
+        <div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden">
+          <div id="hub-res-bar" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-red-500 transition-all duration-300" style="width: 10%;"></div>
+        </div>
+        <div class="flex justify-between text-[11px] text-zinc-400 pt-0.5">
+          <span>정신 상태: <strong id="hub-mental" class="text-amber-300">만취 / 무감각</strong></span>
+          <span>누적 소주: <strong id="hub-soju" class="text-emerald-400">0병</strong></span>
+        </div>
+      </div>
+
+      <!-- 타임라인 챕터 목록 -->
+      <div id="hub-chapter-list" class="flex-1 overflow-y-auto custom-scroll space-y-2 pr-1"></div>
+
+      <!-- 하단 허브 액션 버튼 -->
+      <div class="mt-3 pt-2.5 border-t border-white/10 flex flex-col gap-2">
+        <button id="btn-hub-next" class="btn-crimson w-full py-2.5 rounded-xl font-black text-sm text-white">
+          ▶ 다음 구간 주행
+        </button>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button id="btn-hub-archive" class="btn-noir py-2 rounded-lg text-[11px] font-bold text-zinc-200">📁 기억의 파편</button>
+          <button id="btn-hub-endings" class="btn-noir py-2 rounded-lg text-[11px] font-bold text-zinc-200">🎬 엔딩 도감</button>
+          <button id="btn-hub-title" class="btn-noir py-2 rounded-lg text-[11px] font-bold text-amber-300">💾 저장 후 타이틀</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         3. EVIDENCE ARCHIVE MODAL (수집한 기억의 파편 5종)
+    ========================================================== -->
+    <div id="modal-archive" class="hidden absolute inset-0 z-40 flex flex-col bg-[#07090e]/98 p-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-2.5 mb-3">
+        <div>
+          <div class="text-[10px] font-black tracking-widest text-[#f5a623]">MEMORY FRAGMENTS</div>
+          <h2 class="font-title text-xl text-white">수집한 기억의 파편 (5종)</h2>
+        </div>
+        <button id="btn-close-archive" class="btn-noir text-xs px-3 py-1.5 rounded-lg text-zinc-200">닫기 ✕</button>
+      </div>
+      <div id="archive-list" class="flex-1 overflow-y-auto custom-scroll space-y-2.5 pr-1"></div>
+    </div>
+
+    <!-- =========================================================
+         4. ENDING GALLERY MODAL (엔딩 도감 3종)
+    ========================================================== -->
+    <div id="modal-endings" class="hidden absolute inset-0 z-40 flex flex-col bg-[#07090e]/98 p-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-2.5 mb-3">
+        <div>
+          <div class="text-[10px] font-black tracking-widest text-rose-400">ENDING ENCYCLOPEDIA</div>
+          <h2 class="font-title text-xl text-white">엔딩 도감 (3종)</h2>
+        </div>
+        <button id="btn-close-endings" class="btn-noir text-xs px-3 py-1.5 rounded-lg text-zinc-200">닫기 ✕</button>
+      </div>
+      <div id="endings-list" class="flex-1 overflow-y-auto custom-scroll space-y-2.5 pr-1"></div>
+      <div class="mt-3 pt-2 border-t border-white/10 flex justify-end">
+        <button id="btn-open-reset" class="text-[11px] text-zinc-400 hover:text-red-400 underline px-2 py-1">
+          데이터 초기화
+        </button>
+      </div>
+    </div>
+
+    <!-- 초기화 확인 모달 -->
+    <div id="modal-reset" class="hidden absolute inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-6">
+      <div class="bg-zinc-900 border border-white/15 rounded-2xl p-5 max-w-xs w-full text-center shadow-2xl">
+        <h3 class="text-base font-bold text-white mb-2">모든 저장 데이터를 초기화할까요?</h3>
+        <p class="text-xs text-zinc-400 mb-5">해금된 챕터, 기억의 파편, 엔딩 도감이 모두 삭제됩니다.</p>
+        <div class="flex gap-2">
+          <button id="btn-reset-cancel" class="btn-noir flex-1 py-2.5 rounded-xl text-xs font-bold text-zinc-200">취소</button>
+          <button id="btn-reset-confirm" class="btn-crimson flex-1 py-2.5 rounded-xl text-xs font-bold text-white">초기화</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         5. VISUAL NOVEL CUTSCENE OVERLAY
+    ========================================================== -->
+    <div id="screen-vn" class="hidden absolute inset-0 z-30 flex flex-col justify-between p-4">
+      <div class="flex justify-between items-center">
+        <span id="vn-chapter-label" class="bg-black/75 border border-white/15 rounded-lg px-2.5 py-1 text-[11px] font-bold text-[#f5a623]">
+          22:30 포장마차
+        </span>
+        <button id="btn-vn-skip" class="btn-noir text-xs px-3 py-1.5 rounded-lg text-zinc-300">스킵 ⏭</button>
+      </div>
+
+      <div id="vn-box" class="bg-black/85 backdrop-blur-md border border-white/15 rounded-2xl p-4 shadow-2xl cursor-pointer">
+        <div class="flex justify-between items-center mb-1.5">
+          <span id="vn-speaker" class="text-xs font-black text-[#f5a623] tracking-wider">독백</span>
+          <span id="vn-progress" class="text-[10px] text-zinc-500 font-bold">1 / 6</span>
+        </div>
+        <p id="vn-text" class="font-serif-kr text-sm sm:text-[15px] text-zinc-100 leading-relaxed min-h-[4.3rem]"></p>
+        <div class="mt-2 flex justify-end text-[11px] text-zinc-400 animate-pulse">
+          클릭 또는 SPACE로 계속 ▼
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         6. IN-GAME HUD & TOUCH CONTROLS
+    ========================================================== -->
+    <div id="screen-hud" class="hidden pointer-events-none absolute inset-0 z-20 flex flex-col justify-between p-3">
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between bg-black/70 backdrop-blur-sm border border-white/10 rounded-xl px-3 py-2">
+          <div>
+            <div id="hud-ch-title" class="text-[10px] font-black tracking-wider text-[#f5a623]">CH 1 · 23:00 42번 국도</div>
+            <div id="hud-main-metric" class="text-sm font-black text-white">주행: 0.0 / 3.0 km</div>
+          </div>
+          <div class="text-right">
+            <div id="hud-clarity" class="text-[10px] font-bold text-sky-300">기억 해상도 25%</div>
+            <div id="hud-hp" class="text-xs font-black text-rose-400">차체/정신: ♥♥♥</div>
+          </div>
+        </div>
+        <div class="w-full h-2 bg-zinc-900/85 rounded-full overflow-hidden border border-white/10">
+          <div id="hud-bar" class="h-full bg-gradient-to-r from-amber-500 to-red-600 transition-all duration-100" style="width: 0%;"></div>
+        </div>
+        <div class="flex justify-between items-center text-[11px] font-bold px-0.5">
+          <span id="hud-sub-left" class="bg-black/65 px-2 py-0.5 rounded-md border border-white/10 text-emerald-300">🍶 BAC 0.18%</span>
+          <span id="hud-sub-right" class="bg-black/65 px-2 py-0.5 rounded-md border border-white/10 text-amber-300">시속 74 km/h</span>
+        </div>
+      </div>
+
+      <!-- 실시간 내레이션 자막 -->
+      <div id="hud-whisper" class="mx-auto max-w-[92%] text-center transition-opacity duration-300 opacity-0">
+        <span id="hud-whisper-text" class="inline-block bg-black/82 border border-white/15 rounded-lg px-3.5 py-2 text-xs sm:text-[13px] font-medium text-zinc-100 shadow-xl">
+          ...
+        </span>
+      </div>
+
+      <!-- Ch4 히든 엔딩 브레이크 힌트 (소주 0병일 때만 표시) -->
+      <div id="hud-brake-hint" class="hidden pointer-events-auto mx-auto mb-2 text-center">
+        <div class="bg-sky-950/90 border border-sky-400/60 rounded-xl px-4 py-2.5 shadow-[0_0_25px_rgba(56,189,248,0.4)]">
+          <div class="text-[11px] font-black text-sky-300 mb-1">⚠️ 맑은 정신: 무언가 이상하다!</div>
+          <button id="btn-climax-brake" class="btn-amber px-4 py-2 rounded-lg text-xs font-black text-zinc-950">
+            🛑 브레이크 길게 누르기 (S / ↓)
+          </button>
+          <div class="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden mt-1.5">
+            <div id="climax-brake-bar" class="h-full bg-sky-400" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 하단 터치 조작부 -->
+      <div id="hud-controls" class="pointer-events-auto flex items-center justify-between gap-2 pb-0.5">
+        <button id="touch-left" class="btn-noir w-20 h-12 rounded-xl text-lg font-black text-white opacity-80 active:opacity-100">◀</button>
+        <button id="touch-brake" class="btn-noir flex-1 h-12 rounded-xl text-xs font-bold text-sky-300 opacity-85 active:opacity-100">브레이크 (↓ / S)</button>
+        <button id="touch-right" class="btn-noir w-20 h-12 rounded-xl text-lg font-black text-white opacity-80 active:opacity-100">▶</button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         7. CH2 CLIMAX: 12M BUSHES QTE OVERLAY (순찰 불빛 회피 + 연타)
+    ========================================================== -->
+    <div id="overlay-qte" class="hidden absolute inset-0 z-40 bg-black/70 backdrop-blur-[1px] flex items-center justify-center p-5 text-center">
+      <div class="bg-black/92 border-2 border-red-500/80 rounded-2xl p-5 w-full max-w-[345px] shadow-[0_0_45px_rgba(217,38,56,0.6)]">
+        <div id="qte-alert-badge" class="text-xs font-black tracking-widest text-amber-400 mb-1">🌿 12m 수풀 은폐</div>
+        <h3 class="font-title text-2xl text-white mb-1">흔적을 숨겨라!</h3>
+        <p id="qte-instruction" class="text-xs text-zinc-300 mb-3">
+          연타하여 수풀 속으로 숨기세요. <strong class="text-red-400">순찰 불빛이 비출 땐 움직이지 마세요!</strong>
+        </p>
+
+        <!-- 순찰차 불빛 상태 표시기 -->
+        <div id="qte-beam-box" class="rounded-lg py-2 px-3 mb-3 text-xs font-black border transition-colors bg-emerald-950/60 border-emerald-500/40 text-emerald-300">
+          어둠 속 — 지금 연타하세요!
+        </div>
+
+        <div class="text-left text-[11px] font-bold text-emerald-300 mb-1 flex justify-between">
+          <span>수풀 은폐 진행도</span><span id="qte-pct">0%</span>
+        </div>
+        <div class="w-full h-3.5 bg-zinc-900 rounded-full overflow-hidden border border-emerald-500/40 mb-3">
+          <div id="qte-bar" class="h-full bg-gradient-to-r from-emerald-600 to-lime-400" style="width: 0%;"></div>
+        </div>
+        <div class="text-left text-[11px] font-bold text-rose-300 mb-1 flex justify-between">
+          <span>⚠️ 발각 / 공황 위험</span><span id="qte-panic-pct">0%</span>
+        </div>
+        <div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden border border-rose-500/40 mb-4">
+          <div id="qte-panic-bar" class="h-full bg-gradient-to-r from-amber-500 to-red-600" style="width: 0%;"></div>
+        </div>
+        <button id="btn-qte-mash" class="btn-crimson w-full py-3.5 rounded-xl font-black text-base text-white tracking-wider">
+          연타! (SPACE / 터치)
+        </button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         8. PAUSE OVERLAY
+    ========================================================== -->
+    <div id="overlay-pause" class="hidden absolute inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-6">
+      <div class="bg-[#10131c] border border-white/15 rounded-2xl p-5 w-full max-w-[300px] text-center shadow-2xl">
+        <div class="text-[10px] font-black tracking-widest text-amber-400 mb-1">PAUSED</div>
+        <h3 class="font-title text-2xl text-white mb-4">일시정지</h3>
+        <div class="flex flex-col gap-2">
+          <button id="btn-pause-resume" class="btn-crimson py-2.5 rounded-xl font-bold text-sm text-white">계속 주행하기</button>
+          <button id="btn-pause-restart" class="btn-noir py-2.5 rounded-xl font-bold text-sm text-zinc-200">이 챕터 다시 시작</button>
+          <button id="btn-pause-hub" class="btn-noir py-2.5 rounded-xl font-bold text-sm text-amber-300">갓길 기록실로 돌아가기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         9. ENDING CINEMATIC OVERLAY (진엔딩 희비교차 포함)
+    ========================================================== -->
+    <div id="screen-ending" class="hidden absolute inset-0 z-30 flex flex-col justify-between p-4 bg-gradient-to-b from-black/65 via-transparent to-black/92">
+      <div class="text-center mt-1">
+        <span id="end-badge" class="inline-block text-[10px] font-black tracking-widest px-3 py-1 rounded-full border border-white/25 bg-black/70 text-amber-300 mb-1.5">ENDING</span>
+        <h2 id="end-title" class="font-title text-2xl sm:text-3xl text-white drop-shadow-lg">《엔딩 제목》</h2>
+        <div id="end-beat-label" class="text-[11px] font-bold text-zinc-300 mt-0.5"></div>
+      </div>
+
+      <div id="end-box" class="bg-black/88 backdrop-blur-md border border-white/15 rounded-2xl p-4 shadow-2xl cursor-pointer">
+        <p id="end-text" class="font-serif-kr text-sm sm:text-[15px] text-zinc-100 leading-relaxed min-h-[4.6rem] mb-3"></p>
+        <div id="end-actions" class="flex gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 하단 조작 안내 -->
+  <div class="w-full max-w-[500px] mt-1.5 text-center text-[11px] text-zinc-500">
+    키보드: ← → / A D 조향 · ↓ / S 브레이크 · SPACE / ENTER 대사 &amp; QTE · ESC 일시정지 | 모바일: 터치 드래그 / 버튼
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. PROCEDURAL WEB AUDIO ENGINE (빗소리, 엔진, 와이퍼, 법봉, 팡파레 등)
+     *************************************************************************/
+    class AudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.master = null;
+        this.muted = false;
+        this.loopId = null;
+        this.rainNode = null;
+        this.engineOsc = null;
+        this.currentMode = null;
+      }
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+          this.master = this.ctx.createGain();
+          this.master.gain.value = this.muted ? 0 : 0.34;
+          this.master.connect(this.ctx.destination);
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.master && this.ctx) {
+          this.master.gain.setTargetAtTime(this.muted ? 0 : 0.34, this.ctx.currentTime, 0.05);
+        }
+        return this.muted;
+      }
+      stopAmbience() {
+        if (this.loopId) { clearInterval(this.loopId); this.loopId = null; }
+        if (this.rainNode) { try { this.rainNode.stop(); } catch (e) {} this.rainNode = null; }
+        if (this.engineOsc) { try { this.engineOsc.stop(); } catch (e) {} this.engineOsc = null; }
+        this.currentMode = null;
+      }
+      tone(freq, type, dur, vol = 0.2, slideTo = null) {
+        if (!this.ctx || this.muted) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + dur);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(vol, now + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(g); g.connect(this.master);
+          osc.start(now); osc.stop(now + dur + 0.03);
+        } catch (e) {}
+      }
+      noise(dur, vol = 0.14, freq = 1000, type = 'bandpass') {
+        if (!this.ctx || this.muted) return;
+        try {
+          const len = Math.floor(this.ctx.sampleRate * dur);
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const f = this.ctx.createBiquadFilter();
+          f.type = type; f.frequency.value = freq;
+          const g = this.ctx.createGain();
+          const now = this.ctx.currentTime;
+          g.gain.setValueAtTime(vol, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          src.connect(f); f.connect(g); g.connect(this.master);
+          src.start(now);
+        } catch (e) {}
+      }
+      startRainAndEngine(withEngine = true) {
+        if (!this.ctx) return;
+        try {
+          const len = this.ctx.sampleRate * 2;
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf; src.loop = true;
+          const f = this.ctx.createBiquadFilter();
+          f.type = 'lowpass'; f.frequency.value = 920;
+          const g = this.ctx.createGain(); g.gain.value = 0.085;
+          src.connect(f); f.connect(g); g.connect(this.master);
+          src.start();
+          this.rainNode = src;
+
+          if (withEngine) {
+            const osc = this.ctx.createOscillator();
+            osc.type = 'sawtooth'; osc.frequency.value = 50;
+            const ef = this.ctx.createBiquadFilter();
+            ef.type = 'lowpass'; ef.frequency.value = 135;
+            const eg = this.ctx.createGain(); eg.gain.value = 0.1;
+            osc.connect(ef); ef.connect(eg); eg.connect(this.master);
+            osc.start();
+            this.engineOsc = osc;
+          }
+        } catch (e) {}
+      }
+      blip() { this.tone(560 + Math.random() * 80, 'square', 0.024, 0.032); }
+      click() { this.tone(440, 'triangle', 0.05, 0.11, 290); }
+      glassClink() {
+        this.tone(2280, 'sine', 0.18, 0.16, 2100);
+        setTimeout(() => this.tone(2920, 'sine', 0.14, 0.12, 2740), 85);
+      }
+      windRush() { this.noise(0.45, 0.18, 1600, 'bandpass'); }
+      wiperSwish() { this.noise(0.22, 0.075, 640, 'bandpass'); }
+      thud() {
+        this.tone(90, 'sawtooth', 0.45, 0.44, 24);
+        this.noise(0.42, 0.36, 350, 'lowpass');
+      }
+      screechAndCrash() {
+        this.tone(1850, 'sawtooth', 0.45, 0.22, 920);
+        setTimeout(() => {
+          this.thud();
+          this.noise(0.55, 0.32, 3200, 'highpass'); // 깨진 유리
+        }, 380);
+      }
+      heartbeat() {
+        this.tone(56, 'sine', 0.14, 0.24, 34);
+        setTimeout(() => this.tone(48, 'sine', 0.12, 0.17, 30), 145);
+      }
+      siren() {
+        this.tone(620, 'sawtooth', 0.34, 0.08, 920);
+        setTimeout(() => this.tone(920, 'sawtooth', 0.34, 0.08, 620), 340);
+      }
+      gavelBang() {
+        // 법정 망치 '탕! 탕! 탕!'
+        [0, 380, 760].forEach(delay => {
+          setTimeout(() => {
+            this.tone(160, 'triangle', 0.16, 0.42, 55);
+            this.noise(0.08, 0.32, 900, 'bandpass');
+          }, delay);
+        });
+      }
+      broadcastFanfare() {
+        // 경쾌한 방송국 팡파레 + 박수 노이즈
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => setTimeout(() => this.tone(n, 'triangle', 0.25, 0.16), i * 110));
+        setTimeout(() => this.noise(0.9, 0.18, 1600, 'bandpass'), 380);
+      }
+      mournfulChord() {
+        this.tone(130.8, 'sine', 1.4, 0.14);
+        this.tone(155.5, 'sine', 1.4, 0.12);
+        this.tone(196.0, 'sine', 1.4, 0.11);
+      }
+      startChapterAmbience(ch) {
+        if (this.currentMode === ch) return;
+        this.stopAmbience();
+        this.currentMode = ch;
+        this.startRainAndEngine(true);
+        let step = 0;
+        if (ch === 'ch1') {
+          this.loopId = setInterval(() => {
+            const notes = [110, 123.5, 130.8, 110, 98, 110];
+            this.tone(notes[step % notes.length], 'triangle', 0.48, 0.06);
+            if (step % 3 === 0) this.wiperSwish();
+            step++;
+          }, 520);
+        } else if (ch === 'ch2') {
+          this.loopId = setInterval(() => {
+            if (step % 2 === 0) this.heartbeat();
+            if (step % 4 === 0) this.wiperSwish();
+            step++;
+          }, 480);
+        } else if (ch === 'ch3') {
+          this.loopId = setInterval(() => {
+            this.heartbeat();
+            if (step % 7 === 5) this.siren();
+            if (step % 3 === 0) this.noise(0.15, 0.055, 1800, 'bandpass');
+            step++;
+          }, 430);
+        } else if (ch === 'ch4') {
+          this.loopId = setInterval(() => {
+            this.heartbeat();
+            if (step % 5 === 0) this.wiperSwish();
+            step++;
+          }, 560);
+        }
+      }
+    }
+    const audio = new AudioEngine();
+
+    /*************************************************************************
+     * 2. SAVE DATA & METADATA (3 ENDINGS, 5 MEMORY FRAGMENTS)
+     *************************************************************************/
+    const SAVE_KEY = 'killer_jo_route42_v3';
+    const DEFAULT_SAVE = {
+      unlocked: { prologue: true, ch1: false, ch2: false, ch3: false, ch4: false },
+      cleared: { prologue: false, ch1: false, ch2: false, ch3: false, ch4: false },
+      files: [],       // ['e1','e2','e3','e4','e5']
+      endings: [],     // ['true_end','bad_end','hidden_end']
+      totalSoju: 0
+    };
+    let saveData = loadSave();
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+        const p = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_SAVE)),
+          ...p,
+          unlocked: { ...DEFAULT_SAVE.unlocked, ...(p.unlocked || {}) },
+          cleared: { ...DEFAULT_SAVE.cleared, ...(p.cleared || {}) }
+        };
+      } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_SAVE)); }
+    }
+    function persistSave() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+    }
+    function unlockFile(id) {
+      if (!saveData.files.includes(id)) { saveData.files.push(id); persistSave(); }
+    }
+    function unlockEnding(id) {
+      if (!saveData.endings.includes(id)) { saveData.endings.push(id); persistSave(); }
+    }
+
+    const EVIDENCE_FILES = [
+      {
+        id: 'e1', code: '증거 #01', time: '1991.08.04',
+        title: '1991.08.04 정선 42번 국도 덕송리 사고 조서',
+        body: '국방부 홍보영화 촬영차 강원도 정선읍 여관에 투숙. 전날부터 쏘나타 승용차를 세워두고 숙소·식당·다방을 오가며 만취한 뒤, 42번 국도 정선읍→북평면 방면 덕송리 구간을 주행하다 사고를 내고 12m 옆 숲속에 은폐했다.'
+      },
+      {
+        id: 'e2', code: '증거 #02', time: '7시간 후',
+        title: '음주측정 기록표: 7시간 후 0.26%',
+        body: '사고 지점 12m 옆 숲속에서 돌아온 뒤 쏘나타 승용차 안에서 그대로 잠들었다. 7시간 뒤 현장에 도착한 경찰이 음주 측정을 했음에도 혈중알코올농도는 무려 0.26%가 기록되었다.'
+      },
+      {
+        id: 'e3', code: '증거 #03', time: '1992.07.28',
+        title: '대법원 92도999 판결문 (원인에 있어서 자유로운 행위)',
+        body: '1심(영월지원)은 심신미약을 인정해 징역 3년을 선고했으나, 2심(서울고법)은 형법 제10조 제3항(원인에 있어서 자유로운 행위)에 따라 심신미약 감경을 불인정하고 합의 작량감경을 적용해 징역 5년을 선고. 대법원 역시 심신미약 불가 최초 판례를 확립했다.'
+      },
+      {
+        id: 'e4', code: '증거 #04', time: '1993.03',
+        title: '헌재 90헌바24 위헌 결정 & 파기환송심',
+        body: '1992.04.28 헌법재판소가 당시 특가법 제5조의3 제2항 제1호에 위헌 결정을 내리면서 대법원이 원심을 파기. 문민정부 가석방이 아니라 파기환송심에서 교특법 위반·시체유기 경합범으로 최종 징역 2년, 집행유예 3년이 확정되어 1993년 3월 석방되었다.'
+      },
+      {
+        id: 'e5', code: '증거 #05', time: '1993~2023',
+        title: '1993.03.19 복귀작 대본 & 2023 모자이크',
+        body: '1993년 3월 집행유예 석방 직후 휴식기 없이 MBC 단막극 〈사과 하나 별 둘〉의 "택시기사" 역으로 즉시 복귀. 최우수 예능인상 2회 등 24년간 활동하다 2010년대 인터넷 재조명(킬러조 밈), 2017년 마지막 방송, 2023년 방송 자료화면 얼굴 모자이크 처리로 귀결되었다.'
+      }
+    ];
+
+    const CHAPTERS_META = [
+      { id: 'prologue', tag: 'PROLOGUE', time: '08.03~04', title: '정선읍 여관과 회식 자리', res: 10 },
+      { id: 'ch1', tag: 'CHAPTER 1', time: '42번 국도', title: '덕송리 구간 만취 주행 (BAC 0.26%)', res: 25 },
+      { id: 'ch2', tag: 'CHAPTER 2', time: '12m 숲속', title: '깨진 우측 헤드라이트와 7시간의 잠', res: 55 },
+      { id: 'ch3', tag: 'CHAPTER 3', time: '새벽 안개', title: '안개와 망각의 악몽', res: 80 },
+      { id: 'ch4', tag: 'CHAPTER 4', time: '06:30~07:00', title: '경찰 단속 돌파 & 안개 너머의 불빛', res: 100 }
+    ];
+
+    const ENDINGS_META = [
+      {
+        id: 'true_end', badge: 'TRUE ENDING (진엔딩)', title: '《조명 아래의 두 얼굴》',
+        hint: 'Chapter 4의 경찰 단속을 뚫고 희미한 불빛에 도달하세요.',
+        beats: [
+          {
+            label: 'BEAT 1 · 1991.08.04 정선 42번 국도 덕송리 — 7시간 후 BAC 0.26%',
+            scene: 'ep_dawn', sfx: 'mournful',
+            text: '12미터 옆 숲속과 찌그러진 쏘나타. 7시간을 차 안에서 자고 깨어난 뒤 측정한 혈중알코올농도는 여전히 0.26%였다.'
+          },
+          {
+            label: 'BEAT 2 · 법정 — 1심 3년 → 2심 5년 → 헌재 위헌(90헌바24) → 집행유예',
+            scene: 'ep_court', sfx: 'gavel',
+            text: '법봉이 세 번 울렸다. 1심 징역 3년, 2심 징역 5년, 대법원 92도999 심신미약 불가 판례. 그러나 1992년 4월 헌재의 특가법 위헌 결정으로 원심이 파기되었고, 파기환송심에서 최종 징역 2년, 집행유예 3년으로 1993년 3월 석방되었다.'
+          },
+          {
+            label: 'BEAT 3 · 희비의 교차 — 멈춰버린 1991.08.04 vs 1993.03 "택시기사" 복귀',
+            scene: 'ep_split', sfx: 'fanfare',
+            text: '피해자 가족의 시간은 1991년 8월 4일에 멈춰 산산조각 났다. 반면 그는 1993년 3월 석방 직후 휴식기 없이 단막극 "택시기사" 역으로 복귀해, 최우수 예능인상을 휩쓸며 24년간 화려한 스포트라이트를 누렸다.'
+          },
+          {
+            label: 'FINAL · 24년의 망각, 그리고 뒤늦은 모자이크',
+            scene: 'ep_swallow', sfx: 'fanfare',
+            text: '화려한 조명이 비극을 집어삼킨 24년. 그러나 2010년대 재조명과 2017년 하차 끝에, 2023년 방송 화면 속 그의 웃는 얼굴 위에는 결국 두꺼운 모자이크가 씌워졌다.'
+          }
+        ]
+      },
+      {
+        id: 'bad_end', badge: 'BAD ENDING (배드 엔딩)', title: '《42번 국도의 망령》',
+        hint: '주행 중 차체/정신력을 모두 잃거나 QTE 공황이 100%에 도달하세요.',
+        beats: [
+          {
+            label: '42번 국도 · 멈춰버린 시계',
+            scene: 'ep_bad', sfx: 'siren',
+            text: '핸들이 말을 듣지 않는다. 붉고 푸른 사이렌 불빛과 끊임없는 환청 속에서, 당신은 안개 낀 42번 국도의 밤을 영원히 헤매게 된다.'
+          }
+        ]
+      },
+      {
+        id: 'hidden_end', badge: 'HIDDEN ENDING (히든 엔딩)', title: '《멈춰 선 새벽》',
+        hint: '소주병을 단 한 병도 마시지 않고, Chapter 4 불빛 앞에서 브레이크(S / ↓)를 길게 눌러 멈추세요.',
+        beats: [
+          {
+            label: '05:30 · 아슬아슬하게 멈춰 선 바퀴',
+            scene: 'ep_hidden', sfx: 'mournful',
+            text: '끼이익—! 타이어가 젖은 아스팔트를 움켜쥐며, 안개 속 사람 바로 앞에서 차가 완전히 멈춰 섰다.'
+          },
+          {
+            label: '맑게 갠 아침의 42번 국도',
+            scene: 'ep_hidden', sfx: null,
+            text: '안개가 걷히고 평온한 아침 햇살이 비춘다. 비극은 결코 피할 수 없는 우연이 아니었다. 핸들을 잡기 전, 단 한 번의 선택이었다.'
+          }
+        ]
+      }
+    ];
+
+    /*************************************************************************
+     * 3. VISUAL NOVEL SCRIPTS (100% 술 · 도로 · 운전)
+     *************************************************************************/
+    const VN_SCRIPTS = {
+      prologue: {
+        label: 'PROLOGUE · 1991.08.03~04 정선읍 여관·회식', scene: 'pojangmacha',
+        lines: [
+          { speaker: '1991.08.03 정선읍', text: '국방부 홍보영화 촬영차 투숙한 강원도 정선읍 여관과 회식 자리. 쓰러진 소주병들 너머로 시야가 빙글빙글 돈다.', sfx: 'glass' },
+          { speaker: '킬러조', text: '으... 어젯밤부터 쏘나타를 세워두고 식당, 다방을 오가며 대체 몇 병을 마신 거지... 부축받아 들어온 것 같은데.' },
+          { speaker: '킬러조', text: '"이 정도면 운전할 수 있어. 42번 국도 타고 북평면 방면으로 금방이야."' },
+          { speaker: '1991.08.04 시동', text: '쏘나타 승용차의 차 키를 쥐고 운전석에 올랐다. (부르릉—) 룸미러에 비친 흐릿한 얼굴과 함께 덕송리 구간이 열린다.', sfx: 'wiper' }
+        ]
+      },
+      ch1_pre: {
+        label: 'CHAPTER 1 · 42번 국도 덕송리 구간 (BAC 0.26%)', scene: 'road_night',
+        lines: [
+          { speaker: '42번 국도 · 덕송리', text: '정선읍에서 북평면 방면으로 이어지는 42번 국도. 혈중알코올농도 0.26%에 육박하는 만취 상태로 앞유리가 뿌옇게 흔들린다.' },
+          { speaker: '주행 안내', text: '← → (또는 A / D / 드래그)로 어두운 그림자를 피하세요. 🍶소주병은 시야를 더 흐리게 하고, 🍃찬바람은 2초간 시야를 선명하게 합니다.' }
+        ]
+      },
+      ch1_post: {
+        label: '덕송리 구간 · 둔탁한 충격', scene: 'road_night',
+        lines: [
+          { speaker: '충격음', text: '끼이익———— 쿵!!', sfx: 'thud' },
+          { speaker: '킬러조', text: '헉...!! 방금 뭘 밟은 거지...? 쏘나타 우측 헤드라이트가 깨졌잖아!' },
+          { speaker: '킬러조', text: '...짐승이었겠지. 술기운 때문에 헛것을 본 거야.' },
+          { speaker: '기록', text: '📁 증거 [#01 덕송리 사고 조서], [#02 7시간 후 BAC 0.26%]가 갓길 기록실에 저장되었습니다.' }
+        ]
+      },
+      ch2_pre: {
+        label: 'CHAPTER 2 · 깨진 헤드라이트와 12m 숲속', scene: 'road_night',
+        lines: [
+          { speaker: '42번 국도 · 12m 숲속', text: '우측 헤드라이트가 깨져 깜박거린다. 오른쪽 차선은 칠흑 같은 어둠에 잠겨 있다.' },
+          { speaker: '킬러조', text: '빗물 웅덩이에서 차가 미끄러진다... 도로 옆 그림자들이 자꾸 사람 형상처럼 보여...' }
+        ]
+      },
+      ch2_post: {
+        label: '7시간의 잠 · 0.26%', scene: 'bushes_rain',
+        lines: [
+          { speaker: '쏘나타 운전석', text: '12미터 옆 숲속에서 돌아와 다시 차에 올랐다. 극심한 취기가 쏟아지며 그대로 운전석에서 7시간을 곯아떨어졌다.' },
+          { speaker: '7시간 후', text: '누군가 차창을 두드리는 소리. 경찰의 음주측정기에 찍힌 숫자는 7시간이 지난 뒤에도 믿기 힘든 0.26%였다.' },
+          { speaker: '기록', text: '📁 증거 [#03 대법원 92도999 판결문]이 갓길 기록실에 저장되었습니다.' }
+        ]
+      },
+      ch3_pre: {
+        label: 'CHAPTER 3 · 새벽 안개와 망각의 악몽', scene: 'fog_night',
+        lines: [
+          { speaker: '새벽 03:00 · 산안개', text: '눈꺼풀이 천근만근 무겁다. 짙은 안개가 도로 상단을 집어삼키고, 양옆 수풀에서 자꾸 바스락거리는 소리가 들린다.' },
+          { speaker: '환청', text: '"눈만 감으면 없어져..." "아무도 못 봤어..." 백미러 너머로 환각 같은 순찰 불빛이 스쳐 지나간다.' }
+        ]
+      },
+      ch3_post: {
+        label: '새벽 05:00 · 끝나지 않는 악몽', scene: 'fog_night',
+        lines: [
+          { speaker: '42번 국도', text: '손이 떨려 핸들을 잡기조차 힘들다. 동이 트기 시작했다. 경찰 검문소가 보이기 시작한다.' },
+          { speaker: '기록', text: '📁 증거 [#04 헌재 90헌바24 & 파기환송심]이 갓길 기록실에 저장되었습니다.' }
+        ]
+      },
+      ch4_pre: {
+        label: 'CHAPTER 4 · 06:30 경찰 단속 & 안개 너머의 불빛', scene: 'fog_dawn',
+        lines: [
+          { speaker: '06:30 · 덕송리 검문소', text: '사이렌 소리가 사방에서 울려 퍼진다. 붉고 푸른 경광등을 켠 경찰차들과 검문소 바리케이드가 42번 국도를 가로막고 있다.' },
+          { speaker: '킬러조', text: '안 돼, 여기서 잡힐 순 없어! 경찰차들을 피해 저 안개 너머로 빠져나가야 해...!' }
+        ]
+      },
+      ch4_twist: {
+        label: '07:00 · 깨어난 진실 (해상도 100%)', scene: 'twist_impact',
+        lines: [
+          { speaker: '정적', text: '산산조각 난 앞유리. 깨진 전조등. 모든 안개와 술기운이 단숨에 걷혔다.' },
+          { speaker: '킬러조', text: '도착한 게 아니었다. 저 희미한 불빛은... 사람이었다.' }
+        ]
+      }
+    };
+
+    /*************************************************************************
+     * 4. DOM & GAME STATE
+     *************************************************************************/
+    const W = 500, H = 750;
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+
+    const el = {
+      screenTitle: document.getElementById('screen-title'),
+      screenHub: document.getElementById('screen-hub'),
+      screenVn: document.getElementById('screen-vn'),
+      screenHud: document.getElementById('screen-hud'),
+      screenEnding: document.getElementById('screen-ending'),
+      modalArchive: document.getElementById('modal-archive'),
+      modalEndings: document.getElementById('modal-endings'),
+      modalReset: document.getElementById('modal-reset'),
+      overlayQte: document.getElementById('overlay-qte'),
+      overlayPause: document.getElementById('overlay-pause'),
+      btnGlobalPause: document.getElementById('btn-global-pause'),
+      btnMute: document.getElementById('btn-mute'),
+      muteIcon: document.getElementById('mute-icon'),
+      muteLabel: document.getElementById('mute-label'),
+      btnContinue: document.getElementById('btn-continue'),
+      mainTitle: document.getElementById('main-title'),
+      mainSubtitle: document.getElementById('main-subtitle'),
+      titleBadge: document.getElementById('title-badge'),
+      titleFileCount: document.getElementById('title-file-count'),
+      titleEndingCount: document.getElementById('title-ending-count'),
+      titleAutosaveTag: document.getElementById('title-autosave-tag'),
+      hubClock: document.getElementById('hub-clock'),
+      hubBac: document.getElementById('hub-bac'),
+      hubResPct: document.getElementById('hub-res-pct'),
+      hubResBar: document.getElementById('hub-res-bar'),
+      hubMental: document.getElementById('hub-mental'),
+      hubSoju: document.getElementById('hub-soju'),
+      hubChapterList: document.getElementById('hub-chapter-list'),
+      btnHubNext: document.getElementById('btn-hub-next'),
+      archiveList: document.getElementById('archive-list'),
+      endingsList: document.getElementById('endings-list'),
+      vnChapterLabel: document.getElementById('vn-chapter-label'),
+      vnSpeaker: document.getElementById('vn-speaker'),
+      vnProgress: document.getElementById('vn-progress'),
+      vnText: document.getElementById('vn-text'),
+      vnBox: document.getElementById('vn-box'),
+      hudChTitle: document.getElementById('hud-ch-title'),
+      hudMainMetric: document.getElementById('hud-main-metric'),
+      hudClarity: document.getElementById('hud-clarity'),
+      hudHp: document.getElementById('hud-hp'),
+      hudBar: document.getElementById('hud-bar'),
+      hudSubLeft: document.getElementById('hud-sub-left'),
+      hudSubRight: document.getElementById('hud-sub-right'),
+      hudWhisper: document.getElementById('hud-whisper'),
+      hudWhisperText: document.getElementById('hud-whisper-text'),
+      hudBrakeHint: document.getElementById('hud-brake-hint'),
+      climaxBrakeBar: document.getElementById('climax-brake-bar'),
+      hudControls: document.getElementById('hud-controls'),
+      qteBeamBox: document.getElementById('qte-beam-box'),
+      qtePct: document.getElementById('qte-pct'),
+      qteBar: document.getElementById('qte-bar'),
+      qtePanicPct: document.getElementById('qte-panic-pct'),
+      qtePanicBar: document.getElementById('qte-panic-bar'),
+      endBadge: document.getElementById('end-badge'),
+      endTitle: document.getElementById('end-title'),
+      endBeatLabel: document.getElementById('end-beat-label'),
+      endBox: document.getElementById('end-box'),
+      endText: document.getElementById('end-text'),
+      endActions: document.getElementById('end-actions')
+    };
+
+    const state = {
+      mode: 'TITLE', // TITLE, HUB, VN, PLAY, QTE, PAUSE, ENDING
+      time: 0,
+      roadOffset: 0,
+      wiperAngle: -0.7,
+      flashAlpha: 0,
+      flashColor: '#ffffff',
+      shakeTimer: 0,
+      shakePower: 0,
+
+      vn: { script: null, idx: 0, charIdx: 0, fullText: '', onDone: null },
+
+      ch: 'ch1',
+      chTimer: 0,
+      chDuration: 38,
+      hp: 3,
+      maxHp: 3,
+      bac: 0.18,
+      sojuCount: 0,
+      drunk: 0.65,
+      hydroplaneTimer: 0,
+      clearVisionTimer: 0,
+      whisperTimer: 0,
+      whisperStep: 0,
+      cracks: [],
+
+      // Ch4 Phase 2 (희미한 불빛 착각 클라이맥스)
+      climaxActive: false,
+      climaxProgress: 0, // 0 -> 1
+      climaxBrakeHold: 0, // 0 -> 1 (히든 엔딩용)
+      climaxTwistDone: false,
+      ptsdFlashTimer: 0,
+
+      player: { x: W / 2, y: H - 135, vx: 0, targetX: null, w: 46, h: 78, invuln: 0 },
+      obstacles: [],
+      items: [],
+      bushWarnings: [],
+      pursuitWarnings: [],
+      floatingWhispers: [],
+      spawnTimer: 0,
+      itemTimer: 3.5,
+
+      qte: { progress: 0, panic: 0, beamTimer: 0, beamActive: false },
+
+      ending: {
+        meta: null, beatIdx: 0, charIdx: 0, fullText: '',
+        swallowProgress: 0, gavelAnim: 0,
+        petals: Array.from({ length: 24 }, () => ({ x: Math.random() * 250, y: Math.random() * H, sp: 35 + Math.random() * 40, sz: 4 + Math.random() * 4 })),
+        confetti: Array.from({ length: 32 }, () => ({ x: 250 + Math.random() * 250, y: Math.random() * H, sp: 60 + Math.random() * 70, c: ['#f59e0b', '#ec4899', '#38bdf8', '#fef08a'][Math.floor(Math.random() * 4)] }))
+      },
+
+      rain: Array.from({ length: 85 }, () => ({ x: Math.random() * W, y: Math.random() * H, len: 12 + Math.random() * 14, sp: 480 + Math.random() * 220 })),
+      keys: { left: false, right: false, brake: false },
+      pointerDown: false
+    };
+
+    /*************************************************************************
+     * 5. SCREEN & HUB CONTROLLERS
+     *************************************************************************/
+    function hideAllScreens() {
+      el.screenTitle.classList.add('hidden');
+      el.screenHub.classList.add('hidden');
+      el.screenVn.classList.add('hidden');
+      el.screenHud.classList.add('hidden');
+      el.screenEnding.classList.add('hidden');
+      el.overlayQte.classList.add('hidden');
+      el.overlayPause.classList.add('hidden');
+      el.btnGlobalPause.classList.add('hidden');
+      el.hudBrakeHint.classList.add('hidden');
+    }
+
+    function openTitle() {
+      audio.stopAmbience();
+      state.mode = 'TITLE';
+      canvas.style.filter = 'none';
+      hideAllScreens();
+      el.screenTitle.classList.remove('hidden');
+
+      const hasSave = saveData.cleared.prologue || saveData.files.length > 0;
+      el.btnContinue.classList.toggle('hidden', !hasSave);
+      el.titleAutosaveTag.classList.toggle('hidden', !hasSave);
+      el.titleFileCount.textContent = saveData.files.length;
+      el.titleEndingCount.textContent = saveData.endings.length;
+
+      const hasTrue = saveData.endings.includes('true_end');
+      if (hasTrue) {
+        el.mainTitle.classList.add('glitch-text', 'text-[#f5a623]');
+        el.mainTitle.classList.remove('text-white');
+        el.mainSubtitle.textContent = '조명 아래의 두 얼굴 — ON AIR';
+        el.titleBadge.textContent = 'TRUE ENDING UNLOCKED // ROUTE 42';
+      } else {
+        el.mainTitle.classList.remove('glitch-text', 'text-[#f5a623]');
+        el.mainTitle.classList.add('text-white');
+        el.mainSubtitle.textContent = '42번 국도의 밤 (22:30 — 05:30)';
+        el.titleBadge.textContent = 'PSYCHOLOGICAL THRILLER & SATIRE';
+      }
+    }
+
+    function openHub() {
+      audio.stopAmbience();
+      state.mode = 'HUB';
+      canvas.style.filter = 'none';
+      hideAllScreens();
+      el.screenHub.classList.remove('hidden');
+
+      let res = 10, clock = '22:30', bac = '0.18%', mental = '만취 / 무감각';
+      if (saveData.cleared.ch4) { res = 100; clock = '05:35'; bac = '0.02%'; mental = '완전한 각성'; }
+      else if (saveData.cleared.ch3) { res = 80; clock = '05:30'; bac = '0.05%'; mental = '극심한 피로 / 착각'; }
+      else if (saveData.cleared.ch2) { res = 55; clock = '03:00'; bac = '0.09%'; mental = '불안 / 망각 도피'; }
+      else if (saveData.cleared.ch1) { res = 25; clock = '00:30'; bac = '0.14%'; mental = '현실 부정'; }
+      else if (saveData.cleared.prologue) { res = 15; clock = '23:00'; bac = '0.18%'; mental = '만취 상태'; }
+
+      el.hubClock.textContent = clock;
+      el.hubBac.textContent = bac;
+      el.hubResPct.textContent = `${res}%`;
+      el.hubResBar.style.width = `${res}%`;
+      el.hubMental.textContent = mental;
+      el.hubSoju.textContent = `${saveData.totalSoju}병`;
+
+      let nextCh = 'prologue';
+      for (const c of CHAPTERS_META) {
+        if (saveData.unlocked[c.id] && !saveData.cleared[c.id]) { nextCh = c.id; break; }
+        if (saveData.unlocked[c.id]) nextCh = c.id;
+      }
+      const nextMeta = CHAPTERS_META.find(c => c.id === nextCh);
+      el.btnHubNext.textContent = `▶ ${nextMeta.time} · ${nextMeta.title} 진행`;
+      el.btnHubNext.onclick = () => { audio.init(); audio.click(); launchChapter(nextCh); };
+
+      el.hubChapterList.innerHTML = '';
+      for (const c of CHAPTERS_META) {
+        const unlocked = saveData.unlocked[c.id];
+        const cleared = saveData.cleared[c.id];
+        const card = document.createElement('div');
+        card.className = `rounded-xl p-3 border transition ${
+          unlocked ? 'bg-zinc-900/80 border-white/15 hover:border-amber-400/50 cursor-pointer'
+                   : 'bg-zinc-950/60 border-white/5 opacity-50 cursor-not-allowed'
+        }`;
+        card.innerHTML = `
+          <div class="flex justify-between items-center mb-1">
+            <span class="text-[10px] font-black tracking-wider ${cleared ? 'text-emerald-400' : unlocked ? 'text-[#f5a623]' : 'text-zinc-500'}">
+              ${c.tag} · ${c.time}
+            </span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
+              cleared ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/30'
+                      : unlocked ? 'bg-amber-950 text-amber-300 border border-amber-500/30'
+                                 : 'bg-zinc-900 text-zinc-500'
+            }">
+              ${cleared ? '✓ 완료 (다시 플레이)' : unlocked ? '진행 가능' : '🔒 잠김'}
+            </span>
+          </div>
+          <div class="text-sm font-bold text-white">${c.title}</div>
+          <div class="mt-1 text-[11px] text-zinc-400">기억 해상도 ${c.res}%</div>
+        `;
+        if (unlocked) card.onclick = () => { audio.init(); audio.click(); launchChapter(c.id); };
+        el.hubChapterList.appendChild(card);
+      }
+    }
+
+    function openArchiveModal() {
+      audio.click();
+      el.archiveList.innerHTML = '';
+      for (const f of EVIDENCE_FILES) {
+        const has = saveData.files.includes(f.id);
+        const box = document.createElement('div');
+        box.className = `rounded-xl p-3.5 border ${has ? 'bg-zinc-900/90 border-amber-500/30' : 'bg-zinc-950/70 border-white/5 opacity-60'}`;
+        box.innerHTML = has ? `
+          <div class="flex justify-between text-[10px] font-black text-[#f5a623] mb-1">
+            <span>${f.code}</span><span>${f.time}</span>
+          </div>
+          <div class="text-sm font-bold text-white mb-1.5">${f.title}</div>
+          <p class="text-xs text-zinc-300 leading-relaxed">${f.body}</p>
+        ` : `
+          <div class="text-xs font-bold text-zinc-500">🔒 ${f.code} — 미수집 파편</div>
+          <p class="text-[11px] text-zinc-600 mt-1">해당 챕터를 완료하면 해금됩니다.</p>
+        `;
+        el.archiveList.appendChild(box);
+      }
+      el.modalArchive.classList.remove('hidden');
+    }
+
+    function openEndingsModal() {
+      audio.click();
+      el.endingsList.innerHTML = '';
+      for (const m of ENDINGS_META) {
+        const has = saveData.endings.includes(m.id);
+        const box = document.createElement('div');
+        box.className = `rounded-xl p-3.5 border ${has ? 'bg-zinc-900/90 border-rose-500/35 cursor-pointer hover:border-rose-400' : 'bg-zinc-950/70 border-white/5 opacity-65'}`;
+        box.innerHTML = `
+          <div class="flex justify-between items-center mb-1">
+            <span class="text-[10px] font-black tracking-wider ${has ? 'text-rose-400' : 'text-zinc-500'}">${m.badge}</span>
+            <span class="text-[10px] font-bold ${has ? 'text-emerald-400' : 'text-zinc-500'}">${has ? '▶ 다시 보기' : '🔒 미해금'}</span>
+          </div>
+          <div class="text-sm font-bold text-white">${has ? m.title : '???'}</div>
+          <p class="text-[11px] text-zinc-400 mt-1">${m.hint}</p>
+        `;
+        if (has) box.onclick = () => { el.modalEndings.classList.add('hidden'); triggerEnding(m.id); };
+        el.endingsList.appendChild(box);
+      }
+      el.modalEndings.classList.remove('hidden');
+    }
+
+    /*************************************************************************
+     * 6. VISUAL NOVEL ENGINE (타자기 + 클릭/Space 대기)
+     *************************************************************************/
+    function startVN(scriptKey, onDone) {
+      audio.stopAmbience();
+      state.mode = 'VN';
+      hideAllScreens();
+      el.screenVn.classList.remove('hidden');
+      const sc = VN_SCRIPTS[scriptKey];
+      state.vn = { script: sc, idx: 0, charIdx: 0, fullText: '', onDone };
+      el.vnChapterLabel.textContent = sc.label;
+      canvas.style.filter = sc.scene === 'pojangmacha' ? 'blur(2.4px)' : 'none';
+      loadVnLine();
+    }
+
+    function loadVnLine() {
+      const { script, idx } = state.vn;
+      if (idx >= script.lines.length) {
+        canvas.style.filter = 'none';
+        if (state.vn.onDone) state.vn.onDone();
+        return;
+      }
+      const line = script.lines[idx];
+      el.vnSpeaker.textContent = line.speaker;
+      el.vnProgress.textContent = `${idx + 1} / ${script.lines.length}`;
+      state.vn.fullText = line.text;
+      state.vn.charIdx = 0;
+      el.vnText.textContent = '';
+
+      if (line.sfx === 'glass') audio.glassClink();
+      if (line.sfx === 'thud') audio.thud();
+      if (line.sfx === 'wiper') audio.wiperSwish();
+    }
+
+    function advanceVN() {
+      if (state.mode !== 'VN') return;
+      if (state.vn.charIdx < state.vn.fullText.length) {
+        state.vn.charIdx = state.vn.fullText.length;
+        el.vnText.textContent = state.vn.fullText;
+        return;
+      }
+      audio.click();
+      state.vn.idx++;
+      loadVnLine();
+    }
+
+    function launchChapter(chId) {
+      if (chId === 'prologue') {
+        startVN('prologue', () => {
+          saveData.cleared.prologue = true;
+          saveData.unlocked.ch1 = true;
+          persistSave();
+          startVN('ch1_pre', () => startArcade('ch1'));
+        });
+      } else if (chId === 'ch1') startVN('ch1_pre', () => startArcade('ch1'));
+      else if (chId === 'ch2') startVN('ch2_pre', () => startArcade('ch2'));
+      else if (chId === 'ch3') startVN('ch3_pre', () => startArcade('ch3'));
+      else if (chId === 'ch4') startVN('ch4_pre', () => startArcade('ch4'));
+    }
+
+    /*************************************************************************
+     * 7. ARCADE DRIVING ENGINE (CH 1 ~ CH 4 + CH 4 FAINT LIGHT CLIMAX)
+     *************************************************************************/
+    const WHISPERS = {
+      ch1: [
+        '23:00 — 빗방울이 앞유리를 때린다. 시야가 뿌옇게 흔들린다.',
+        '어둠 속 검은 그림자들... 술기운 때문에 헛것이 보이나?',
+        '찬바람을 쐬면 잠시 정신이 맑아진다...'
+      ],
+      ch2: [
+        '00:30 — 우측 헤드라이트가 깨져 오른쪽이 캄캄하다.',
+        '빗물 웅덩이를 밟으면 핸들이 미끄러진다. 조심해!',
+        '우산, 코트 자락, 떨어진 구두... 저건 짐승이 아니야.'
+      ],
+      ch3: [
+        '03:00 — 짙은 안개가 앞을 가린다. 눈꺼풀이 무겁다...',
+        '양옆 수풀에서 바스락거리는 소리! 누군가 튀어나온다!',
+        '눈만 감으면 없어져... 아무도 못 봤어...'
+      ],
+      ch4: [
+        '06:30 — 경찰차 경광등이 사방에서 조여온다! 검문소 바리케이드를 피해 돌파하라!',
+        '뒤에서도 순찰차가 추격한다! 사이렌 소리가 귀를 찢는다!',
+        '조금만 더... 저 짙은 새벽 안개만 뚫고 나가면 끝이야...'
+      ]
+    };
+
+    function startArcade(chId) {
+      const durations = { ch1: 36, ch2: 40, ch3: 44, ch4: 34 }; // ch4는 34초간 경찰차·검문소 돌파 후 불빛 클라이맥스 진입
+      state.mode = 'PLAY';
+      state.ch = chId;
+      state.chTimer = 0;
+      state.chDuration = durations[chId];
+      state.hp = 3;
+      state.maxHp = 3;
+      state.bac = chId === 'ch1' ? 0.26 : chId === 'ch2' ? 0.26 : chId === 'ch3' ? 0.16 : 0.08;
+      state.sojuCount = 0;
+      state.drunk = chId === 'ch1' ? 0.65 : chId === 'ch2' ? 0.35 : chId === 'ch3' ? 0.22 : 0.1;
+      state.hydroplaneTimer = 0;
+      state.clearVisionTimer = 0;
+      state.whisperStep = 0;
+      state.cracks = chId === 'ch1' ? [] : [{ x: 370, y: 185, r: 44 }];
+      state.climaxActive = false;
+      state.climaxProgress = 0;
+      state.climaxBrakeHold = 0;
+      state.climaxTwistDone = false;
+      state.ptsdFlashTimer = 0;
+
+      state.obstacles = [];
+      state.items = [];
+      state.bushWarnings = [];
+      state.pursuitWarnings = [];
+      state.floatingWhispers = [];
+      state.spawnTimer = 0.85;
+      state.itemTimer = 3.5;
+      state.player.x = W / 2;
+      state.player.vx = 0;
+      state.player.invuln = 1.2;
+
+      hideAllScreens();
+      el.screenHud.classList.remove('hidden');
+      el.btnGlobalPause.classList.remove('hidden');
+      el.hudControls.classList.remove('hidden');
+
+      audio.startChapterAmbience(chId);
+      showWhisper(WHISPERS[chId][0]);
+    }
+
+    function showWhisper(text, dur = 4.2) {
+      el.hudWhisperText.textContent = text;
+      el.hudWhisper.style.opacity = '1';
+      state.whisperTimer = dur;
+    }
+
+    function spawnObstacle() {
+      const x = 82 + Math.random() * (W - 164);
+      const prog = state.chTimer / state.chDuration;
+      const spBase = 240 + prog * 115 + Math.random() * 75;
+
+      if (state.ch === 'ch1') {
+        state.obstacles.push({ x, y: -55, w: 38, h: 44, sp: spBase, kind: 'blob' });
+      } else if (state.ch === 'ch2') {
+        const r = Math.random();
+        const kind = r < 0.3 ? 'puddle' : r < 0.55 ? 'raincoat' : r < 0.8 ? 'umbrella' : 'shoe';
+        state.obstacles.push({ x, y: -50, w: kind === 'puddle' ? 68 : 38, h: kind === 'puddle' ? 40 : 44, sp: spBase, kind });
+      } else if (state.ch === 'ch3') {
+        if (Math.random() < 0.42) {
+          const side = Math.random() < 0.5 ? 'left' : 'right';
+          state.bushWarnings.push({ side, y: 170 + Math.random() * 250, timer: 0.78 });
+        } else {
+          state.obstacles.push({ x, y: -55, w: 38, h: 46, sp: spBase, kind: 'raincoat' });
+        }
+        if (Math.random() < 0.35) {
+          const texts = ['눈만 감으면 없어져', '아무도 못 봤어', '고라니였을 거야'];
+          state.floatingWhispers.push({ x: 110 + Math.random() * 280, y: -20, text: texts[Math.floor(Math.random() * texts.length)], sp: 170 });
+        }
+      } else if (state.ch === 'ch4') {
+        const r = Math.random();
+        if (r < 0.36) {
+          // 전방 순찰차 (차선 스윕)
+          state.obstacles.push({
+            x, y: -75, w: 46, h: 78, sp: spBase * 0.92,
+            vx: (Math.random() < 0.5 ? -1 : 1) * (55 + Math.random() * 45),
+            kind: 'police_car'
+          });
+          if (Math.random() < 0.45) audio.siren();
+        } else if (r < 0.62) {
+          // 후방 추격 경찰차 경고 표시 후 고속 진입
+          const laneX = 95 + Math.random() * (W - 190);
+          state.pursuitWarnings.push({ x: laneX, timer: 0.9 });
+          audio.siren();
+        } else if (r < 0.85) {
+          // 검문소 바리케이드 + 라바콘
+          state.obstacles.push({ x, y: -50, w: 96, h: 28, sp: spBase, kind: 'barricade' });
+        } else {
+          // 순간 PTSD 플래시 + 실루엣
+          state.ptsdFlashTimer = 0.22;
+          state.obstacles.push({ x, y: -60, w: 38, h: 46, sp: spBase * 1.05, kind: 'raincoat' });
+        }
+      }
+    }
+
+    function spawnItem() {
+      const x = 90 + Math.random() * (W - 180);
+      const kind = Math.random() < 0.56 ? 'soju' : 'wind';
+      state.items.push({ x, y: -40, sp: 215, kind });
+    }
+
+    function handleCollision() {
+      state.flashColor = '#d92638';
+      state.flashAlpha = 0.65;
+      state.shakeTimer = 0.3;
+      state.shakePower = 12;
+      audio.thud();
+      state.cracks.push({ x: 100 + Math.random() * 300, y: 140 + Math.random() * 300, r: 34 + Math.random() * 28 });
+      state.hp--;
+      state.player.invuln = 1.6;
+      if (state.hp <= 0) triggerEnding('bad_end');
+    }
+
+    // Ch2 클라이맥스: 12m 수풀 은폐 QTE
+    function startCh2BushQte() {
+      state.mode = 'QTE';
+      state.qte = { progress: 12, panic: 0, beamTimer: 1.8, beamActive: false };
+      el.overlayQte.classList.remove('hidden');
+      audio.siren();
+    }
+
+    function mashQte() {
+      if (state.mode !== 'QTE') return;
+      if (state.qte.beamActive) {
+        // 순찰 불빛이 비출 때 움직이면 공황 증가!
+        state.qte.panic = Math.min(100, state.qte.panic + 22);
+        state.shakeTimer = 0.2; state.shakePower = 10;
+        audio.thud();
+      } else {
+        state.qte.progress = Math.min(100, state.qte.progress + 11);
+        audio.noise(0.09, 0.16, 1300, 'highpass');
+      }
+      if (state.qte.progress >= 100) {
+        el.overlayQte.classList.add('hidden');
+        completeChapter();
+      } else if (state.qte.panic >= 100) {
+        el.overlayQte.classList.add('hidden');
+        triggerEnding('bad_end');
+      }
+    }
+
+    // Ch4 Phase 2: 희미한 불빛 착각 클라이맥스 시작
+    function startCh4FaintLightClimax() {
+      state.climaxActive = true;
+      state.climaxProgress = 0;
+      state.climaxBrakeHold = 0;
+      state.obstacles = [];
+      state.items = [];
+      state.pursuitWarnings = [];
+      state.ptsdFlashTimer = 0;
+      audio.stopAmbience();
+      audio.startRainAndEngine(true);
+      showWhisper('사이렌이 멈췄다... 저기 희미한 불빛이 보인다. 드디어 도착했어... 저 불빛만 가면 돼...', 8.0);
+      if (saveData.totalSoju === 0) {
+        el.hudBrakeHint.classList.remove('hidden');
+      }
+    }
+
+    function completeChapter() {
+      audio.stopAmbience();
+      canvas.style.filter = 'none';
+      const ch = state.ch;
+      saveData.cleared[ch] = true;
+
+      if (ch === 'ch1') {
+        unlockFile('e1'); unlockFile('e2');
+        saveData.unlocked.ch2 = true;
+        persistSave();
+        startVN('ch1_post', openHub);
+      } else if (ch === 'ch2') {
+        unlockFile('e3');
+        saveData.unlocked.ch3 = true;
+        persistSave();
+        startVN('ch2_post', openHub);
+      } else if (ch === 'ch3') {
+        unlockFile('e4');
+        saveData.unlocked.ch4 = true;
+        persistSave();
+        startVN('ch3_post', openHub);
+      }
+    }
+
+    /*************************************************************************
+     * 8. ENDING CINEMATIC ENGINE (진엔딩 4비트 희비 교차 포함)
+     *************************************************************************/
+    function triggerEnding(endId) {
+      audio.stopAmbience();
+      state.mode = 'ENDING';
+      canvas.style.filter = 'none';
+      hideAllScreens();
+      el.screenEnding.classList.remove('hidden');
+      unlockEnding(endId);
+
+      const meta = ENDINGS_META.find(m => m.id === endId);
+      state.ending.meta = meta;
+      state.ending.beatIdx = 0;
+      state.ending.swallowProgress = 0;
+      el.endBadge.textContent = meta.badge;
+      el.endTitle.textContent = meta.title;
+      loadEndingBeat();
+    }
+
+    function loadEndingBeat() {
+      const { meta, beatIdx } = state.ending;
+      const beat = meta.beats[beatIdx];
+      el.endBeatLabel.textContent = beat.label;
+      state.ending.fullText = beat.text;
+      state.ending.charIdx = 0;
+      el.endText.textContent = '';
+      state.ending.gavelAnim = beat.scene === 'ep_court' ? 1.0 : 0;
+
+      if (beat.sfx === 'gavel') audio.gavelBang();
+      else if (beat.sfx === 'fanfare') audio.broadcastFanfare();
+      else if (beat.sfx === 'mournful') audio.mournfulChord();
+      else if (beat.sfx === 'siren') audio.siren();
+
+      renderEndingButtons();
+    }
+
+    function renderEndingButtons() {
+      const { meta, beatIdx } = state.ending;
+      el.endActions.innerHTML = '';
+      if (beatIdx < meta.beats.length - 1) {
+        const btn = document.createElement('button');
+        btn.className = 'btn-crimson flex-1 py-2.5 rounded-xl font-bold text-sm text-white';
+        btn.textContent = `다음 장면 (${beatIdx + 1}/${meta.beats.length}) ▶`;
+        btn.onclick = (e) => { e.stopPropagation(); advanceEnding(); };
+        el.endActions.appendChild(btn);
+      } else {
+        const b1 = document.createElement('button');
+        b1.className = 'btn-amber flex-1 py-2.5 rounded-xl font-black text-sm text-zinc-950';
+        b1.textContent = '엔딩 도감';
+        b1.onclick = (e) => { e.stopPropagation(); audio.click(); openEndingsModal(); };
+        const b2 = document.createElement('button');
+        b2.className = 'btn-noir flex-1 py-2.5 rounded-xl font-bold text-sm text-zinc-200';
+        b2.textContent = '타이틀로';
+        b2.onclick = (e) => { e.stopPropagation(); audio.click(); openTitle(); };
+        el.endActions.appendChild(b1);
+        el.endActions.appendChild(b2);
+      }
+    }
+
+    function advanceEnding() {
+      if (state.mode !== 'ENDING') return;
+      if (state.ending.charIdx < state.ending.fullText.length) {
+        state.ending.charIdx = state.ending.fullText.length;
+        el.endText.textContent = state.ending.fullText;
+        return;
+      }
+      if (state.ending.beatIdx < state.ending.meta.beats.length - 1) {
+        audio.click();
+        state.ending.beatIdx++;
+        loadEndingBeat();
+      }
+    }
+
+    /*************************************************************************
+     * 9. UPDATE LOOP
+     *************************************************************************/
+    function update(dt) {
+      state.time += dt;
+      state.wiperAngle = Math.sin(state.time * 3.5) * 0.72;
+      for (const r of state.rain) {
+        r.y += r.sp * dt; r.x -= 45 * dt;
+        if (r.y > H) { r.y = -20; r.x = Math.random() * (W + 60); }
+      }
+      if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dt * 1.8);
+      if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+
+      if (state.mode === 'TITLE' || state.mode === 'HUB') {
+        state.roadOffset = (state.roadOffset + dt * 200) % 80;
+        return;
+      }
+      if (state.mode === 'VN') {
+        if (state.vn.charIdx < state.vn.fullText.length) {
+          const prev = Math.floor(state.vn.charIdx);
+          state.vn.charIdx += dt * 36;
+          const cur = Math.floor(state.vn.charIdx);
+          if (cur > prev && cur % 2 === 0) audio.blip();
+          el.vnText.textContent = state.vn.fullText.slice(0, cur);
+        }
+        return;
+      }
+      if (state.mode === 'ENDING') {
+        if (state.ending.charIdx < state.ending.fullText.length) {
+          const prev = Math.floor(state.ending.charIdx);
+          state.ending.charIdx += dt * 34;
+          const cur = Math.floor(state.ending.charIdx);
+          if (cur > prev && cur % 2 === 0) audio.blip();
+          el.endText.textContent = state.ending.fullText.slice(0, cur);
+        }
+        const beat = state.ending.meta.beats[state.ending.beatIdx];
+        if (beat.scene === 'ep_swallow') {
+          state.ending.swallowProgress = Math.min(1, state.ending.swallowProgress + dt * 0.22);
+        }
+        for (const p of state.ending.petals) {
+          p.y += p.sp * dt; p.x += Math.sin(state.time * 2 + p.y * 0.02) * 14 * dt;
+          if (p.y > H) { p.y = -10; p.x = Math.random() * 240; }
+        }
+        for (const c of state.ending.confetti) {
+          c.y += c.sp * dt;
+          if (c.y > H) { c.y = -10; c.x = 250 + Math.random() * 250; }
+        }
+        return;
+      }
+      if (state.mode === 'QTE') {
+        state.qte.beamTimer -= dt;
+        if (state.qte.beamTimer <= 0) {
+          state.qte.beamActive = !state.qte.beamActive;
+          state.qte.beamTimer = state.qte.beamActive ? 1.5 : 2.0;
+          if (state.qte.beamActive) audio.siren();
+        }
+        state.qte.progress = Math.max(0, state.qte.progress - dt * 4.5);
+        el.qtePct.textContent = `${Math.floor(state.qte.progress)}%`;
+        el.qteBar.style.width = `${state.qte.progress}%`;
+        el.qtePanicPct.textContent = `${Math.floor(state.qte.panic)}%`;
+        el.qtePanicBar.style.width = `${state.qte.panic}%`;
+        if (state.qte.beamActive) {
+          el.qteBeamBox.className = 'rounded-lg py-2 px-3 mb-3 text-xs font-black border bg-red-950/85 border-red-500 text-red-300 animate-pulse';
+          el.qteBeamBox.textContent = '🚨 순찰차 불빛 스치는 중 — 움직이지 마세요!';
+        } else {
+          el.qteBeamBox.className = 'rounded-lg py-2 px-3 mb-3 text-xs font-black border bg-emerald-950/60 border-emerald-500/40 text-emerald-300';
+          el.qteBeamBox.textContent = '어둠 속 — 지금 연타하세요!';
+        }
+        return;
+      }
+      if (state.mode !== 'PLAY') return;
+
+      // === CH4 PHASE 2: 희미한 불빛 착각 클라이맥스 ===
+      if (state.ch === 'ch4' && state.climaxActive) {
+        state.roadOffset = (state.roadOffset + dt * 210) % 80;
+        // 플레이어 차량을 중앙의 희미한 불빛으로 서서히 유도
+        state.player.x += (W / 2 - state.player.x) * Math.min(1, dt * 3.0);
+
+        // 히든 엔딩 브레이크 체크 (소주 0병일 때만)
+        if (saveData.totalSoju === 0 && state.keys.brake) {
+          state.climaxBrakeHold = Math.min(1, state.climaxBrakeHold + dt * 0.85);
+          el.climaxBrakeBar.style.width = `${state.climaxBrakeHold * 100}%`;
+          if (state.climaxBrakeHold >= 1) {
+            audio.screechAndCrash();
+            saveData.cleared.ch4 = true; unlockFile('e5'); persistSave();
+            triggerEnding('hidden_end');
+            return;
+          }
+        } else {
+          state.climaxProgress += dt * 0.145; // 약 7초간 서서히 다가감
+        }
+
+        if (state.climaxProgress >= 1 && !state.climaxTwistDone) {
+          state.climaxTwistDone = true;
+          canvas.style.filter = 'none';
+          state.flashColor = '#ffffff';
+          state.flashAlpha = 1.0;
+          state.shakeTimer = 0.55;
+          state.shakePower = 18;
+          audio.screechAndCrash();
+          saveData.cleared.ch4 = true;
+          unlockFile('e5');
+          persistSave();
+          setTimeout(() => {
+            startVN('ch4_twist', () => triggerEnding('true_end'));
+          }, 850);
+        }
+        return;
+      }
+
+      // === 일반 주행 ===
+      state.chTimer += dt;
+      state.roadOffset = (state.roadOffset + dt * 370) % 80;
+
+      const prog = Math.min(1, state.chTimer / state.chDuration);
+      const wList = WHISPERS[state.ch];
+      const step = Math.min(wList.length - 1, Math.floor(prog * wList.length));
+      if (step !== state.whisperStep) {
+        state.whisperStep = step;
+        showWhisper(wList[step]);
+      }
+      if (state.whisperTimer > 0) {
+        state.whisperTimer -= dt;
+        if (state.whisperTimer <= 0) el.hudWhisper.style.opacity = '0';
+      }
+
+      if (state.hydroplaneTimer > 0) state.hydroplaneTimer = Math.max(0, state.hydroplaneTimer - dt);
+      if (state.clearVisionTimer > 0) state.clearVisionTimer = Math.max(0, state.clearVisionTimer - dt);
+      if (state.ptsdFlashTimer > 0) state.ptsdFlashTimer = Math.max(0, state.ptsdFlashTimer - dt);
+      if (state.player.invuln > 0) state.player.invuln = Math.max(0, state.player.invuln - dt);
+
+      // 조향
+      const p = state.player;
+      const maxSp = 355;
+      const dir = (state.keys.right ? 1 : 0) - (state.keys.left ? 1 : 0);
+      const inertia = state.hydroplaneTimer > 0 ? 2.4 : state.drunk > 0.3 ? 6.5 : 13.5;
+
+      if (state.pointerDown && p.targetX !== null) {
+        const diff = p.targetX - p.x;
+        p.vx += (Math.max(-maxSp, Math.min(maxSp, diff * 10)) - p.vx) * Math.min(1, dt * inertia);
+      } else {
+        p.vx += (dir * maxSp - p.vx) * Math.min(1, dt * inertia);
+      }
+      const sway = state.drunk > 0 && state.clearVisionTimer <= 0 ? Math.sin(state.time * 2.3) * state.drunk * 54 : 0;
+      p.x += (p.vx + sway) * dt;
+      p.x = Math.max(76, Math.min(W - 76, p.x));
+
+      // 블러 (기억 해상도)
+      let blur = 0;
+      if (state.clearVisionTimer <= 0) {
+        if (state.ch === 'ch1') blur = Math.min(4.6, 2.2 + state.drunk * 1.4);
+        else if (state.ch === 'ch2') blur = 1.1;
+        else if (state.ch === 'ch3') blur = 0.6;
+        else if (state.ch === 'ch4') blur = 0.3;
+      }
+      canvas.style.filter = blur > 0.1 ? `blur(${blur.toFixed(1)}px)` : 'none';
+
+      // 스폰
+      state.spawnTimer -= dt;
+      if (state.spawnTimer <= 0) {
+        spawnObstacle();
+        state.spawnTimer = Math.max(0.35, 0.78 - prog * 0.22);
+      }
+      state.itemTimer -= dt;
+      if (state.itemTimer <= 0) {
+        spawnItem();
+        state.itemTimer = 4.2 + Math.random() * 2.0;
+      }
+
+      // Ch3 수풀 경고 -> 돌진
+      for (let i = state.bushWarnings.length - 1; i >= 0; i--) {
+        const bw = state.bushWarnings[i];
+        bw.timer -= dt;
+        if (bw.timer <= 0) {
+          state.obstacles.push({
+            x: bw.side === 'left' ? 76 : W - 76, y: bw.y - 240,
+            vx: bw.side === 'left' ? 105 : -105, w: 38, h: 46, sp: 240, kind: 'raincoat'
+          });
+          state.bushWarnings.splice(i, 1);
+        }
+      }
+      // Ch4 후방 추격 경찰차 경고 -> 하단에서 고속 추월
+      for (let i = state.pursuitWarnings.length - 1; i >= 0; i--) {
+        const pw = state.pursuitWarnings[i];
+        pw.timer -= dt;
+        if (pw.timer <= 0) {
+          state.obstacles.push({
+            x: pw.x, y: H + 70, w: 46, h: 78, sp: -360, kind: 'police_car'
+          });
+          state.pursuitWarnings.splice(i, 1);
+        }
+      }
+      for (let i = state.floatingWhispers.length - 1; i >= 0; i--) {
+        state.floatingWhispers[i].y += state.floatingWhispers[i].sp * dt;
+        if (state.floatingWhispers[i].y > H + 40) state.floatingWhispers.splice(i, 1);
+      }
+
+      // 장애물 충돌
+      for (let i = state.obstacles.length - 1; i >= 0; i--) {
+        const o = state.obstacles[i];
+        o.y += o.sp * dt;
+        if (o.vx) {
+          o.x += o.vx * dt;
+          if (o.kind === 'police_car' && (o.x < 88 || o.x > W - 88)) o.vx *= -1;
+        }
+        if (o.y > H + 120 || o.y < -140) { state.obstacles.splice(i, 1); continue; }
+        if (Math.abs(o.x - p.x) < (p.w * 0.62 + o.w * 0.62) / 2 && Math.abs(o.y - p.y) < (p.h * 0.62 + o.h * 0.62) / 2) {
+          if (o.kind === 'puddle') {
+            state.hydroplaneTimer = 1.6;
+            audio.windRush();
+            state.obstacles.splice(i, 1);
+          } else if (p.invuln <= 0) {
+            state.obstacles.splice(i, 1);
+            handleCollision();
+            if (state.mode !== 'PLAY') return;
+          }
+        }
+      }
+
+      // 아이템
+      for (let i = state.items.length - 1; i >= 0; i--) {
+        const it = state.items[i];
+        it.y += it.sp * dt;
+        if (it.y > H + 50) { state.items.splice(i, 1); continue; }
+        if (Math.hypot(it.x - p.x, it.y - p.y) < 38) {
+          if (it.kind === 'soju') {
+            state.sojuCount++; saveData.totalSoju++; persistSave();
+            state.bac = Math.min(0.32, state.bac + 0.03);
+            state.drunk = Math.min(1.4, state.drunk + 0.32);
+            audio.glassClink();
+          } else {
+            state.clearVisionTimer = 2.6;
+            audio.windRush();
+          }
+          state.items.splice(i, 1);
+        }
+      }
+
+      // HUD 갱신
+      el.hudBar.style.width = `${prog * 100}%`;
+      el.hudHp.textContent = `차체/정신: ${'♥'.repeat(Math.max(0, state.hp))}${'♡'.repeat(Math.max(0, state.maxHp - state.hp))}`;
+      el.hudSubLeft.textContent = `🍶 BAC ${state.bac.toFixed(2)}% (소주 ${state.sojuCount})`;
+      el.hudSubRight.textContent = state.clearVisionTimer > 0 ? '🍃 시야 선명!' : '시속 74 km/h';
+
+      const titles = {
+        ch1: ['CH 1 · 덕송리 구간 만취 주행', '기억 해상도 25%'],
+        ch2: ['CH 2 · 깨진 헤드라이트와 12m 숲속', '기억 해상도 55%'],
+        ch3: ['CH 3 · 새벽 안개와 망각의 악몽', '기억 해상도 80%'],
+        ch4: ['CH 4 · 06:30 경찰 단속 & 희미한 불빛', '기억 해상도 100%']
+      };
+      el.hudChTitle.textContent = titles[state.ch][0];
+      el.hudClarity.textContent = titles[state.ch][1];
+      el.hudMainMetric.textContent = `주행: ${(prog * 3.0).toFixed(1)} / 3.0 km`;
+
+      if (state.chTimer >= state.chDuration) {
+        if (state.ch === 'ch2') startCh2BushQte();
+        else if (state.ch === 'ch4') startCh4FaintLightClimax();
+        else completeChapter();
+      }
+    }
+
+    /*************************************************************************
+     * 10. RENDERING ENGINE (Canvas 2D — 진엔딩 희비교차 스플릿 스크린 포함)
+     *************************************************************************/
+    function render() {
+      ctx.save();
+      if (state.shakeTimer > 0) {
+        ctx.translate((Math.random() - 0.5) * state.shakePower, (Math.random() - 0.5) * state.shakePower);
+      }
+
+      if (state.mode === 'TITLE' || state.mode === 'HUB') drawTitleScene();
+      else if (state.mode === 'VN') drawVnScene();
+      else if (state.mode === 'PLAY' || state.mode === 'QTE' || state.mode === 'PAUSE') drawDrivingScene();
+      else if (state.mode === 'ENDING') drawEndingScene();
+
+      if (state.flashAlpha > 0) {
+        ctx.fillStyle = state.flashColor; ctx.globalAlpha = state.flashAlpha;
+        ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+    }
+
+    function drawTitleScene() {
+      const hasTrue = saveData.endings.includes('true_end');
+      if (hasTrue) {
+        // 진엔딩 해금 후: 좌측 어두운 빗길 / 우측 화려한 스튜디오 조명 대비
+        ctx.fillStyle = '#070a10'; ctx.fillRect(0, 0, W / 2, H);
+        const sg = ctx.createLinearGradient(W / 2, 0, W, H);
+        sg.addColorStop(0, '#4c1d95'); sg.addColorStop(0.5, '#9d174d'); sg.addColorStop(1, '#1e1b4b');
+        ctx.fillStyle = sg; ctx.fillRect(W / 2, 0, W / 2, H);
+        ctx.fillStyle = 'rgba(254,240,138,0.22)';
+        ctx.beginPath(); ctx.moveTo(W * 0.75, 0); ctx.lineTo(W / 2, H); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+        drawRain('rgba(186,230,253,0.28)');
+      } else {
+        ctx.fillStyle = '#070a10'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#131722';
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 42, 210); ctx.lineTo(W / 2 + 42, 210);
+        ctx.lineTo(W + 40, H); ctx.lineTo(-40, H);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(245,166,35,0.5)';
+        ctx.lineWidth = 4; ctx.setLineDash([28, 32]); ctx.lineDashOffset = -state.roadOffset * 1.4;
+        ctx.beginPath(); ctx.moveTo(W / 2, 220); ctx.lineTo(W / 2, H); ctx.stroke();
+        ctx.setLineDash([]);
+        drawRain('rgba(186,230,253,0.3)');
+      }
+    }
+
+    function drawVnScene() {
+      const sc = state.vn.script ? state.vn.script.scene : 'road_night';
+      if (sc === 'pojangmacha') {
+        ctx.fillStyle = '#0d0b0e'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#241a16'; ctx.fillRect(0, 360, W, 390);
+        const sw = Math.sin(state.time * 1.5) * 10;
+        drawSoju(145 + sw, 385, 0.1, 1.3);
+        drawSoju(245 + sw, 415, 1.35, 1.3);
+        drawSoju(345 + sw, 380, -0.2, 1.25);
+        drawRain('rgba(186,230,253,0.22)');
+      } else if (sc === 'twist_impact') {
+        ctx.fillStyle = '#05070b'; ctx.fillRect(0, 0, W, H);
+        // 산산조각 난 앞유리 + 어둠 속 사람 실루엣
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5;
+        for (let i = 0; i < 14; i++) {
+          const ang = (i / 14) * Math.PI * 2;
+          ctx.beginPath(); ctx.moveTo(W / 2, 280); ctx.lineTo(W / 2 + Math.cos(ang) * 240, 280 + Math.sin(ang) * 240); ctx.stroke();
+        }
+      } else {
+        drawTitleScene();
+      }
+    }
+
+    function drawDrivingScene() {
+      // 배경 & 도로
+      ctx.fillStyle = '#050b07'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#12161f'; ctx.fillRect(58, 0, W - 116, H);
+      ctx.strokeStyle = 'rgba(245,166,35,0.52)';
+      ctx.lineWidth = 4; ctx.setLineDash([34, 46]); ctx.lineDashOffset = -state.roadOffset;
+      ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 양옆 수풀
+      ctx.fillStyle = '#071b10';
+      for (let y = -40; y < H + 60; y += 48) {
+        const oy = (y + state.roadOffset * 1.4) % (H + 96) - 48;
+        ctx.beginPath(); ctx.arc(28, oy, 38, 0, Math.PI * 2); ctx.arc(W - 28, oy + 20, 38, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // 헤드라이트 원뿔 (Ch2~Ch4 우측 파손/깜박임)
+      const p = state.player;
+      drawHeadlightCone(p.x - 14, p.y - 34, 105, 360, 0.32);
+      if (state.ch === 'ch1') {
+        drawHeadlightCone(p.x + 14, p.y - 34, 105, 360, 0.32);
+      } else {
+        const flick = Math.sin(state.time * 28) > 0.65 ? 0.14 : 0.03;
+        drawHeadlightCone(p.x + 14, p.y - 34, 70, 220, flick);
+      }
+
+      // Ch4 Phase 2: 희미한 불빛 -> 사람으로 드러나는 반전 연출!
+      if (state.ch === 'ch4' && state.climaxActive) {
+        const prog = state.climaxProgress;
+        const targetY = 120 + prog * (p.y - 165);
+        const glowR = 26 + prog * 65;
+
+        // 따뜻한 황금빛 불빛
+        const lg = ctx.createRadialGradient(W / 2, targetY, 4, W / 2, targetY, glowR);
+        lg.addColorStop(0, `rgba(254,243,199,${0.95 - prog * 0.3})`);
+        lg.addColorStop(0.45, `rgba(245,158,11,${0.45 - prog * 0.2})`);
+        lg.addColorStop(1, 'rgba(245,158,11,0)');
+        ctx.fillStyle = lg;
+        ctx.beginPath(); ctx.arc(W / 2, targetY, glowR, 0, Math.PI * 2); ctx.fill();
+
+        // 가까워질수록(prog > 0.65) 불빛이 사실은 '도로 한가운데 서 있는 사람'임이 선명하게 드러남
+        if (prog > 0.6) {
+          const alpha = Math.min(1, (prog - 0.6) / 0.32);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.translate(W / 2, targetY);
+          const sc = 0.7 + prog * 0.85;
+          ctx.scale(sc, sc);
+          ctx.fillStyle = '#09090b';
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(0, -18, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.roundRect(-13, -7, 26, 30, 6); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Ch3 수풀 경고 & 환청 텍스트
+      for (const bw of state.bushWarnings) {
+        ctx.fillStyle = 'rgba(217,38,56,0.78)';
+        ctx.beginPath(); ctx.arc(bw.side === 'left' ? 54 : W - 54, bw.y, 12 + Math.sin(state.time * 24) * 4, 0, Math.PI * 2); ctx.fill();
+      }
+      // Ch4 후방 추격 경찰차 경고 표시
+      for (const pw of state.pursuitWarnings) {
+        const blink = Math.floor(state.time * 16) % 2 === 0;
+        ctx.fillStyle = blink ? 'rgba(239,68,68,0.85)' : 'rgba(59,130,246,0.85)';
+        ctx.beginPath();
+        ctx.moveTo(pw.x, H - 56); ctx.lineTo(pw.x - 16, H - 30); ctx.lineTo(pw.x + 16, H - 30); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('🚨 추격', pw.x, H - 62);
+      }
+      ctx.fillStyle = 'rgba(226,232,240,0.22)'; ctx.font = 'bold 16px "Gowun Batang", serif'; ctx.textAlign = 'center';
+      for (const fw of state.floatingWhispers) ctx.fillText(fw.text, fw.x, fw.y);
+
+      // 아이템 & 장애물
+      for (const it of state.items) {
+        if (it.kind === 'soju') drawSoju(it.x, it.y, Math.sin(state.time * 4) * 0.2, 0.78);
+        else {
+          ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(it.x, it.y, 14, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#000'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('🍃', it.x, it.y + 4);
+        }
+      }
+      for (const o of state.obstacles) drawObstacle(o);
+
+      // 플레이어 차량
+      drawPlayerCar(p.x, p.y, p.invuln > 0, state.ch !== 'ch1');
+
+      // 상단 룸미러 모티프 (기억 해상도에 따라 콧수염 실루엣이 점점 선명해짐)
+      drawRearviewMirror();
+
+      // Ch4 순간 PTSD 플래시
+      if (state.ptsdFlashTimer > 0) {
+        ctx.fillStyle = 'rgba(239,68,68,0.26)';
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // Ch3 & Ch4 짙은 안개 + 졸음 눈꺼풀
+      if (state.ch === 'ch3' || state.ch === 'ch4') {
+        const fogH = state.ch === 'ch4' && state.climaxActive ? H * (0.45 - state.climaxProgress * 0.35) : H * 0.58;
+        const fg = ctx.createLinearGradient(0, 0, 0, Math.max(40, fogH));
+        fg.addColorStop(0, 'rgba(15,23,42,0.92)'); fg.addColorStop(1, 'rgba(15,23,42,0)');
+        ctx.fillStyle = fg; ctx.fillRect(0, 0, W, Math.max(40, fogH));
+      }
+      if (state.ch === 'ch3') {
+        const lid = Math.max(0, Math.sin(state.time * 1.1) * 55);
+        ctx.fillStyle = 'rgba(0,0,0,0.85)';
+        ctx.fillRect(0, 0, W, lid);
+        ctx.fillRect(0, H - lid, W, lid);
+      }
+
+      // 앞유리 균열 + 빗줄기 + 와이퍼
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1.2;
+      for (const c of state.cracks) {
+        ctx.beginPath();
+        ctx.moveTo(c.x - c.r, c.y); ctx.lineTo(c.x + c.r * 0.7, c.y + c.r * 0.5);
+        ctx.moveTo(c.x, c.y - c.r * 0.8); ctx.lineTo(c.x - c.r * 0.4, c.y + c.r * 0.8);
+        ctx.stroke();
+      }
+      drawRain('rgba(203,213,225,0.32)');
+      ctx.save();
+      ctx.translate(W / 2, H + 20); ctx.rotate(state.wiperAngle);
+      ctx.strokeStyle = 'rgba(15,23,42,0.55)'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -H * 0.62); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawEndingScene() {
+      const beat = state.ending.meta.beats[state.ending.beatIdx];
+      const sc = beat.scene;
+
+      if (sc === 'ep_dawn' || sc === 'ep_bad') {
+        ctx.fillStyle = '#0c1118'; ctx.fillRect(0, 0, W, H);
+        // 사이렌 불빛
+        const sColor = Math.floor(state.time * 6) % 2 === 0 ? 'rgba(239,68,68,0.26)' : 'rgba(59,130,246,0.26)';
+        ctx.fillStyle = sColor; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#061a0e';
+        for (let i = 0; i < 12; i++) { ctx.beginPath(); ctx.arc(i * 48, 360 + Math.sin(i) * 20, 56, 0, Math.PI * 2); ctx.fill(); }
+        drawRain('rgba(186,230,253,0.32)');
+      } else if (sc === 'ep_court') {
+        // 흑백 법정 + 법봉 애니메이션
+        ctx.fillStyle = '#111318'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#1e222b'; ctx.fillRect(70, 260, W - 140, 240);
+        ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 2; ctx.strokeRect(70, 260, W - 140, 240);
+        // 기울어진 저울
+        ctx.save(); ctx.translate(W / 2, 185); ctx.rotate(0.24);
+        ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-80, 0); ctx.lineTo(80, 0); ctx.stroke();
+        ctx.restore();
+        // 법봉
+        ctx.save(); ctx.translate(W / 2 + 20, 340);
+        ctx.rotate(-0.4 + Math.sin(state.time * 8) * 0.25);
+        ctx.fillStyle = '#d4d4d8'; ctx.fillRect(-10, -55, 16, 65);
+        ctx.fillStyle = '#a1a1aa'; ctx.fillRect(-30, -68, 56, 22);
+        ctx.restore();
+      } else if (sc === 'ep_split' || sc === 'ep_swallow') {
+        // === 희비의 교차: 50/50 스플릿 스크린 (Beat 4에서는 우측이 좌측을 집어삼킴) ===
+        const splitX = sc === 'ep_swallow' ? Math.max(36, W / 2 - state.ending.swallowProgress * (W / 2 - 36)) : W / 2;
+
+        // [좌측] 피해자 가족의 시간 (어둡고 차가운 빗속)
+        ctx.save();
+        ctx.beginPath(); ctx.rect(0, 0, splitX, H); ctx.clip();
+        ctx.fillStyle = '#0b111b'; ctx.fillRect(0, 0, splitX, H);
+        // 검은 액자(영정 실루엣)
+        ctx.fillStyle = '#18212f'; ctx.fillRect(splitX / 2 - 46, 210, 92, 120);
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 4; ctx.strokeRect(splitX / 2 - 46, 210, 92, 120);
+        // 검은 리본
+        ctx.strokeStyle = '#000'; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.moveTo(splitX / 2 - 46, 245); ctx.lineTo(splitX / 2 - 12, 210); ctx.stroke();
+        // 떨어지는 흰 국화 꽃잎
+        ctx.fillStyle = 'rgba(248,250,252,0.85)';
+        for (const p of state.ending.petals) {
+          ctx.beginPath(); ctx.ellipse(p.x, p.y, p.sz, p.sz * 0.5, 0.5, 0, Math.PI * 2); ctx.fill();
+        }
+        drawRain('rgba(148,163,184,0.28)');
+        ctx.restore();
+
+        // [우측] 킬러조의 무대 (눈부신 황금/마젠타 TV 스튜디오)
+        ctx.save();
+        ctx.beginPath(); ctx.rect(splitX, 0, W - splitX, H); ctx.clip();
+        const sg = ctx.createLinearGradient(splitX, 0, W, H);
+        sg.addColorStop(0, '#581c87'); sg.addColorStop(0.5, '#be185d'); sg.addColorStop(1, '#1e1b4b');
+        ctx.fillStyle = sg; ctx.fillRect(splitX, 0, W - splitX, H);
+
+        // 스포트라이트 빔
+        const cx = splitX + (W - splitX) / 2;
+        ctx.fillStyle = 'rgba(254,240,138,0.28)';
+        ctx.beginPath(); ctx.moveTo(cx - 40, 0); ctx.lineTo(splitX, H); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+
+        // ON AIR 네온 사인
+        ctx.fillStyle = '#dc2626'; ctx.fillRect(cx - 48, 125, 96, 28);
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 14px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('● ON AIR', cx, 144);
+
+        // 마이크를 들고 당당히 웃는 콧수염 실루엣
+        ctx.save(); ctx.translate(cx, 310);
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath(); ctx.arc(0, -35, 34, 0, Math.PI * 2); ctx.fill(); // 머리
+        ctx.beginPath(); ctx.roundRect(-42, 4, 84, 110, 18); ctx.fill(); // 정장 몸통
+        // 짙은 콧수염 + 환한 미소
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.arc(0, -22, 16, 0.1 * Math.PI, 0.9 * Math.PI); ctx.fill();
+        ctx.fillStyle = '#09090b'; ctx.fillRect(-16, -32, 32, 7);
+        // 방송용 마이크
+        ctx.fillStyle = '#e4e4e7'; ctx.fillRect(28, -10, 8, 36);
+        ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(32, -14, 10, 0, Math.PI * 2); ctx.fill();
+
+        // Final Beat(ep_swallow) 후반부: 2023년 방송 심의 모자이크 박스 강타!
+        if (sc === 'ep_swallow' && state.ending.swallowProgress > 0.68) {
+          const cell = 11;
+          for (let my = -72; my < 6; my += cell) {
+            for (let mx = -38; mx < 38; mx += cell) {
+              const v = 35 + ((Math.abs(mx * 17 + my * 31) + Math.floor(state.time * 12) * 19) % 150);
+              ctx.fillStyle = `rgb(${v},${v},${v})`;
+              ctx.fillRect(mx, my, cell, cell);
+            }
+          }
+          ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.5;
+          ctx.strokeRect(-38, -72, 76, 78);
+        }
+        ctx.restore();
+
+        // 무대 위 흩날리는 꽃가루
+        for (const c of state.ending.confetti) {
+          ctx.fillStyle = c.c;
+          ctx.fillRect(c.x, c.y, 6, 10);
+        }
+        ctx.restore();
+
+        // 좌/우 희비 교차 경계선
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(splitX, 0);
+        ctx.lineTo(splitX, H);
+        ctx.stroke();
+      } else if (sc === 'ep_hidden') {
+        // 히든 엔딩: 안개가 걷히고 밝아오는 아침의 42번 국도
+        const sky = ctx.createLinearGradient(0, 0, 0, H * 0.52);
+        sky.addColorStop(0, '#38bdf8');
+        sky.addColorStop(0.6, '#bae6fd');
+        sky.addColorStop(1, '#fef08a');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H * 0.52);
+
+        // 떠오르는 아침 해
+        ctx.fillStyle = 'rgba(254,249,195,0.92)';
+        ctx.beginPath();
+        ctx.arc(W / 2, H * 0.44, 52, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 산능선과 지면
+        ctx.fillStyle = '#14532d';
+        ctx.fillRect(0, H * 0.48, W, H * 0.52);
+
+        // 맑게 갠 42번 국도
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 44, H * 0.48);
+        ctx.lineTo(W / 2 + 44, H * 0.48);
+        ctx.lineTo(W + 30, H);
+        ctx.lineTo(-30, H);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([24, 24]);
+        ctx.beginPath();
+        ctx.moveTo(W / 2, H * 0.5);
+        ctx.lineTo(W / 2, H);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 정지선 앞에 멈춰 선 차량
+        drawPlayerCar(W / 2, H * 0.64, false, false);
+      }
+    }
+
+    function drawHeadlightCone(x, y, spread, len, alpha) {
+      ctx.save();
+      const grad = ctx.createLinearGradient(x, y, x, y - len);
+      grad.addColorStop(0, `rgba(254, 249, 195, ${alpha})`);
+      grad.addColorStop(1, 'rgba(254, 249, 195, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(x - 6, y);
+      ctx.lineTo(x + 6, y);
+      ctx.lineTo(x + spread, y - len);
+      ctx.lineTo(x - spread, y - len);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPlayerCar(x, y, invuln, brokenRight) {
+      ctx.save();
+      ctx.translate(x, y);
+      if (invuln && Math.floor(state.time * 16) % 2 === 0) ctx.globalAlpha = 0.45;
+
+      // 그림자
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath();
+      ctx.roundRect(-25, -36, 50, 82, 11);
+      ctx.fill();
+
+      // 쏘나타 승용차 차체
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(-22, -39, 44, 78, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // 앞·뒤 유리창
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(-16, -21, 32, 16, 4);
+      ctx.roundRect(-15, 11, 30, 12, 3);
+      ctx.fill();
+
+      // 헤드라이트 (Ch2부터 우측 파손 연출)
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(-18, -39, 10, 5);
+      if (!brokenRight) {
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(8, -39, 10, 5);
+      } else {
+        ctx.fillStyle = Math.sin(state.time * 28) > 0.65 ? '#fde047' : '#475569';
+        ctx.fillRect(8, -39, 10, 5);
+      }
+
+      // 붉은 미등
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(-18, 34, 11, 4);
+      ctx.fillRect(7, 34, 11, 4);
+      ctx.restore();
+    }
+
+    function drawSoju(x, y, rot = 0, scale = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.scale(scale, scale);
+
+      // 초록색 소주병 몸통 및 목
+      ctx.fillStyle = '#15803d';
+      ctx.strokeStyle = '#86efac';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(-9, -8, 18, 28, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#166534';
+      ctx.fillRect(-4, -22, 8, 15);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(-5, -25, 10, 4); // 병뚜껑
+
+      // 라벨
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(-8, -1, 16, 13);
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.arc(0, 5.5, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawRearviewMirror() {
+      const mx = W / 2, my = 114;
+      const clarity = state.ch === 'ch1' ? 0.22 : state.ch === 'ch2' ? 0.5 : state.ch === 'ch3' ? 0.78 : 1.0;
+      ctx.save();
+      ctx.translate(mx, my);
+      ctx.fillStyle = '#090d16';
+      ctx.strokeStyle = 'rgba(148,163,184,0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(-58, -16, 116, 32, 7); ctx.fill(); ctx.stroke();
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(-56, -14, 112, 28, 5); ctx.clip();
+      ctx.globalAlpha = clarity;
+      // 룸미러 속 콧수염 실루엣
+      ctx.fillStyle = '#334155';
+      ctx.beginPath(); ctx.arc(0, 4, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(-7, -2, 4, 2); ctx.fillRect(3, -2, 4, 2); // 눈빛
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(-9, 5, 18, 4); // 콧수염
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function drawObstacle(o) {
+      ctx.save(); ctx.translate(o.x, o.y);
+      if (o.kind === 'blob') {
+        ctx.fillStyle = '#020617'; ctx.beginPath(); ctx.ellipse(0, 0, 18, 22, 0, 0, Math.PI * 2); ctx.fill();
+      } else if (o.kind === 'puddle') {
+        ctx.fillStyle = 'rgba(56,189,248,0.34)'; ctx.beginPath(); ctx.ellipse(0, 0, 34, 18, 0, 0, Math.PI * 2); ctx.fill();
+      } else if (o.kind === 'police_car') {
+        // 경찰차 본체 + 젖은 노면에 퍼지는 적/청 경광등 빔
+        const flash = Math.floor(state.time * 14) % 2 === 0;
+        const g1 = ctx.createRadialGradient(-10, -4, 2, -10, -4, 58);
+        g1.addColorStop(0, flash ? 'rgba(239,68,68,0.62)' : 'rgba(59,130,246,0.2)');
+        g1.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g1; ctx.beginPath(); ctx.arc(-10, -4, 58, 0, Math.PI * 2); ctx.fill();
+
+        const g2 = ctx.createRadialGradient(10, -4, 2, 10, -4, 58);
+        g2.addColorStop(0, !flash ? 'rgba(59,130,246,0.62)' : 'rgba(239,68,68,0.2)');
+        g2.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(10, -4, 58, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(-22, -38, 44, 76, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1e3a8a'; ctx.fillRect(-21, -14, 42, 26); // 경찰 도색
+        ctx.fillStyle = flash ? '#ef4444' : '#3b82f6'; ctx.fillRect(-14, -6, 13, 6);
+        ctx.fillStyle = !flash ? '#3b82f6' : '#ef4444'; ctx.fillRect(1, -6, 13, 6);
+      } else if (o.kind === 'barricade' || o.kind === 'guardrail') {
+        ctx.fillStyle = '#f59e0b'; ctx.fillRect(-48, -11, 96, 22);
+        ctx.fillStyle = '#18181b';
+        for (let bx = -40; bx < 44; bx += 20) ctx.fillRect(bx, -11, 10, 22);
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.arc(-44, 0, 6, 0, Math.PI * 2); ctx.arc(44, 0, 6, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = '#09090b'; ctx.strokeStyle = 'rgba(239,68,68,0.6)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(0, -12, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(-13, -2, 26, 24, 6); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    function drawRain(color) {
+      ctx.strokeStyle = color; ctx.lineWidth = 1.2; ctx.beginPath();
+      for (const r of state.rain) { ctx.moveTo(r.x, r.y); ctx.lineTo(r.x - 3, r.y + r.len); }
+      ctx.stroke();
+    }
+
+    /*************************************************************************
+     * 11. INPUT & BUTTON BINDINGS
+     *************************************************************************/
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.keys.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.keys.right = true;
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') state.keys.brake = true;
+      if (e.code === 'Space' || e.key === 'Enter') {
+        if (state.mode === 'VN') { e.preventDefault(); advanceVN(); }
+        else if (state.mode === 'QTE') { e.preventDefault(); mashQte(); }
+        else if (state.mode === 'ENDING') { e.preventDefault(); advanceEnding(); }
+      }
+      if (e.key === 'Escape' && (state.mode === 'PLAY' || state.mode === 'PAUSE')) togglePause();
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.keys.right = false;
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') state.keys.brake = false;
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      audio.init();
+      state.pointerDown = true;
+      const rect = canvas.getBoundingClientRect();
+      state.player.targetX = ((e.clientX - rect.left) / rect.width) * W;
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (state.pointerDown) {
+        const rect = canvas.getBoundingClientRect();
+        state.player.targetX = ((e.clientX - rect.left) / rect.width) * W;
+      }
+    });
+    window.addEventListener('pointerup', () => { state.pointerDown = false; state.player.targetX = null; });
+
+    function togglePause() {
+      if (state.mode === 'PLAY') { state.mode = 'PAUSE'; el.overlayPause.classList.remove('hidden'); }
+      else if (state.mode === 'PAUSE') { state.mode = 'PLAY'; el.overlayPause.classList.add('hidden'); }
+    }
+
+    document.getElementById('btn-new-game').onclick = () => { audio.init(); audio.click(); launchChapter('prologue'); };
+    el.btnContinue.onclick = () => { audio.init(); audio.click(); openHub(); };
+    document.getElementById('btn-title-archive').onclick = () => { audio.init(); openArchiveModal(); };
+    document.getElementById('btn-title-endings').onclick = () => { audio.init(); openEndingsModal(); };
+    document.getElementById('btn-hub-archive').onclick = openArchiveModal;
+    document.getElementById('btn-hub-endings').onclick = openEndingsModal;
+    document.getElementById('btn-hub-title').onclick = () => { audio.click(); persistSave(); openTitle(); };
+    document.getElementById('btn-close-archive').onclick = () => { audio.click(); el.modalArchive.classList.add('hidden'); };
+    document.getElementById('btn-close-endings').onclick = () => { audio.click(); el.modalEndings.classList.add('hidden'); };
+    document.getElementById('btn-open-reset').onclick = () => { audio.click(); el.modalReset.classList.remove('hidden'); };
+    document.getElementById('btn-reset-cancel').onclick = () => { audio.click(); el.modalReset.classList.add('hidden'); };
+    document.getElementById('btn-reset-confirm').onclick = () => {
+      audio.click();
+      saveData = JSON.parse(JSON.stringify(DEFAULT_SAVE));
+      persistSave();
+      el.modalReset.classList.add('hidden');
+      el.modalEndings.classList.add('hidden');
+      openTitle();
+    };
+    el.vnBox.onclick = advanceVN;
+    document.getElementById('btn-vn-skip').onclick = () => {
+      audio.click(); canvas.style.filter = 'none';
+      if (state.vn.onDone) state.vn.onDone();
+    };
+    el.endBox.onclick = advanceEnding;
+    document.getElementById('btn-qte-mash').onclick = mashQte;
+    el.btnGlobalPause.onclick = togglePause;
+    document.getElementById('btn-pause-resume').onclick = togglePause;
+    document.getElementById('btn-pause-restart').onclick = () => { el.overlayPause.classList.add('hidden'); startArcade(state.ch); };
+    document.getElementById('btn-pause-hub').onclick = () => { el.overlayPause.classList.add('hidden'); openHub(); };
+
+    const bindHold = (id, key) => {
+      const b = document.getElementById(id);
+      b.addEventListener('pointerdown', () => state.keys[key] = true);
+      b.addEventListener('pointerup', () => state.keys[key] = false);
+      b.addEventListener('pointerleave', () => state.keys[key] = false);
+    };
+    bindHold('touch-left', 'left');
+    bindHold('touch-right', 'right');
+    bindHold('touch-brake', 'brake');
+    bindHold('btn-climax-brake', 'brake');
+
+    el.btnMute.onclick = () => {
+      audio.init();
+      const m = audio.toggleMute();
+      el.muteIcon.textContent = m ? '🔇' : '🔊';
+      el.muteLabel.textContent = m ? 'OFF' : 'ON';
+    };
+
+    /*************************************************************************
+     * 12. MAIN LOOP
+     *************************************************************************/
+    let lastTs = 0;
+    function loop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    window.onload = () => {
+      openTitle();
+      requestAnimationFrame(loop);
+    };
+  </script>
+</body>
+</html>
