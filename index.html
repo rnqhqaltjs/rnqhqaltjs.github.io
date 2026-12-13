@@ -24,7 +24,7 @@
       width: 100%;
       max-width: 500px;
       aspect-ratio: 2 / 3;
-      max-height: 92vh;
+      max-height: 79vh;
       background: #05070b;
       border-radius: 18px;
       overflow: hidden;
@@ -161,7 +161,7 @@
     <!-- =========================================================
          2. ROADSIDE INTERMISSION HUB (갓길 정차 / 기억의 기록실)
     ========================================================== -->
-    <div id="screen-hub" class="hidden absolute inset-0 z-30 flex flex-col bg-[#080a10]/95 backdrop-blur-md p-4">
+    <div id="screen-hub" class="hidden absolute inset-0 z-30 flex flex-col bg-[#080a10] p-4">
       <div class="flex items-center justify-between border-b border-white/10 pb-2.5 mb-3">
         <div>
           <div class="text-[10px] font-black tracking-widest text-[#f5a623]">ROADSIDE REST & MEMORY HUB</div>
@@ -209,7 +209,7 @@
     <!-- =========================================================
          3. EVIDENCE ARCHIVE MODAL (수집한 기억의 파편 5종)
     ========================================================== -->
-    <div id="modal-archive" class="hidden absolute inset-0 z-40 flex flex-col bg-[#07090e]/98 p-4">
+    <div id="modal-archive" class="hidden absolute inset-0 z-50 flex flex-col bg-[#07090e] p-4">
       <div class="flex items-center justify-between border-b border-white/10 pb-2.5 mb-3">
         <div>
           <div class="text-[10px] font-black tracking-widest text-[#f5a623]">MEMORY FRAGMENTS</div>
@@ -223,7 +223,7 @@
     <!-- =========================================================
          4. ENDING GALLERY MODAL (엔딩 도감 3종)
     ========================================================== -->
-    <div id="modal-endings" class="hidden absolute inset-0 z-40 flex flex-col bg-[#07090e]/98 p-4">
+    <div id="modal-endings" class="hidden absolute inset-0 z-50 flex flex-col bg-[#07090e] p-4">
       <div class="flex items-center justify-between border-b border-white/10 pb-2.5 mb-3">
         <div>
           <div class="text-[10px] font-black tracking-widest text-rose-400">ENDING ENCYCLOPEDIA</div>
@@ -240,7 +240,7 @@
     </div>
 
     <!-- 초기화 확인 모달 -->
-    <div id="modal-reset" class="hidden absolute inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-6">
+    <div id="modal-reset" class="hidden absolute inset-0 z-[60] bg-black/90 backdrop-blur-sm flex items-center justify-center p-6">
       <div class="bg-zinc-900 border border-white/15 rounded-2xl p-5 max-w-xs w-full text-center shadow-2xl">
         <h3 class="text-base font-bold text-white mb-2">모든 저장 데이터를 초기화할까요?</h3>
         <p class="text-xs text-zinc-400 mb-5">해금된 챕터, 기억의 파편, 엔딩 도감이 모두 삭제됩니다.</p>
@@ -293,48 +293,51 @@
           <div id="hud-bar" class="h-full bg-gradient-to-r from-amber-500 to-red-600 transition-all duration-100" style="width: 0%;"></div>
         </div>
         <div class="flex justify-between items-center text-[11px] font-bold px-0.5">
-          <span id="hud-sub-left" class="bg-black/65 px-2 py-0.5 rounded-md border border-white/10 text-emerald-300">🍶 BAC 0.18%</span>
-          <span id="hud-sub-right" class="bg-black/65 px-2 py-0.5 rounded-md border border-white/10 text-amber-300">시속 74 km/h</span>
+          <span id="hud-sub-left" class="bg-black/75 px-2 py-0.5 rounded-md border border-white/10 text-emerald-300">🍶 BAC 0.18%</span>
+          <span id="hud-sub-right" class="bg-black/75 px-2 py-0.5 rounded-md border border-white/10 text-amber-300">시속 74 km/h</span>
+        </div>
+        <!-- 브레이크 과감속 / 추격 위험 게이지 -->
+        <div id="hud-stall-wrap" class="hidden bg-red-950/90 border border-red-500/60 rounded-lg px-2.5 py-1.5">
+          <div class="flex justify-between text-[10px] font-black text-red-200 mb-1">
+            <span>🚨 과감속 경고: 뒤에서 따라잡히고 있다!</span>
+            <span id="hud-stall-pct">0%</span>
+          </div>
+          <div class="w-full h-1.5 bg-zinc-950 rounded-full overflow-hidden">
+            <div id="hud-stall-bar" class="h-full bg-gradient-to-r from-amber-400 to-red-500 transition-all duration-75" style="width: 0%;"></div>
+          </div>
         </div>
       </div>
 
       <!-- 실시간 내레이션 자막 -->
       <div id="hud-whisper" class="mx-auto max-w-[92%] text-center transition-opacity duration-300 opacity-0">
-        <span id="hud-whisper-text" class="inline-block bg-black/82 border border-white/15 rounded-lg px-3.5 py-2 text-xs sm:text-[13px] font-medium text-zinc-100 shadow-xl">
+        <span id="hud-whisper-text" class="inline-block bg-black/85 border border-white/15 rounded-lg px-3.5 py-2 text-xs sm:text-[13px] font-medium text-zinc-100 shadow-xl">
           ...
         </span>
       </div>
 
-      <!-- Ch4 히든 엔딩 브레이크 힌트 (소주 0병일 때만 표시) -->
-      <div id="hud-brake-hint" class="hidden pointer-events-auto mx-auto mb-2 text-center">
-        <div class="bg-sky-950/90 border border-sky-400/60 rounded-xl px-4 py-2.5 shadow-[0_0_25px_rgba(56,189,248,0.4)]">
-          <div class="text-[11px] font-black text-sky-300 mb-1">⚠️ 맑은 정신: 무언가 이상하다!</div>
-          <button id="btn-climax-brake" class="btn-amber px-4 py-2 rounded-lg text-xs font-black text-zinc-950">
-            🛑 브레이크 길게 누르기 (S / ↓)
+      <!-- Ch4 클라이맥스 브레이크 분기 안내 (상단/중앙에 배치해 하단 시야 확보) -->
+      <div id="hud-brake-hint" class="hidden pointer-events-auto mx-auto mb-6 text-center w-[86%]">
+        <div class="bg-sky-950/95 border border-sky-400/70 rounded-xl px-4 py-2.5 shadow-[0_0_25px_rgba(56,189,248,0.45)]">
+          <div id="hud-brake-title" class="text-[11px] font-black text-sky-200 mb-1.5">⚠️ 불빛 속에 사람이 보인다! 멈추려면 브레이크를 끝까지 밟아라!</div>
+          <button id="btn-climax-brake" class="btn-amber w-full px-4 py-2.5 rounded-lg text-xs font-black text-zinc-950">
+            🛑 급브레이크 꾹 누르기 (↓ / S / 터치 유지)
           </button>
-          <div class="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden mt-1.5">
+          <div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden mt-2 border border-sky-400/30">
             <div id="climax-brake-bar" class="h-full bg-sky-400" style="width: 0%;"></div>
           </div>
         </div>
       </div>
-
-      <!-- 하단 터치 조작부 -->
-      <div id="hud-controls" class="pointer-events-auto flex items-center justify-between gap-2 pb-0.5">
-        <button id="touch-left" class="btn-noir w-20 h-12 rounded-xl text-lg font-black text-white opacity-80 active:opacity-100">◀</button>
-        <button id="touch-brake" class="btn-noir flex-1 h-12 rounded-xl text-xs font-bold text-sky-300 opacity-85 active:opacity-100">브레이크 (↓ / S)</button>
-        <button id="touch-right" class="btn-noir w-20 h-12 rounded-xl text-lg font-black text-white opacity-80 active:opacity-100">▶</button>
-      </div>
     </div>
 
     <!-- =========================================================
-         7. CH2 CLIMAX: 12M BUSHES QTE OVERLAY (순찰 불빛 회피 + 연타)
+         7. MID-STAGE INTERACTIVE QTE OVERLAY (Ch2~Ch4 중간 이벤트)
     ========================================================== -->
-    <div id="overlay-qte" class="hidden absolute inset-0 z-40 bg-black/70 backdrop-blur-[1px] flex items-center justify-center p-5 text-center">
-      <div class="bg-black/92 border-2 border-red-500/80 rounded-2xl p-5 w-full max-w-[345px] shadow-[0_0_45px_rgba(217,38,56,0.6)]">
-        <div id="qte-alert-badge" class="text-xs font-black tracking-widest text-amber-400 mb-1">🌿 12m 수풀 은폐</div>
-        <h3 class="font-title text-2xl text-white mb-1">흔적을 숨겨라!</h3>
+    <div id="overlay-qte" class="hidden absolute inset-0 z-40 bg-black/75 backdrop-blur-[1px] flex items-center justify-center p-5 text-center">
+      <div class="bg-zinc-950 border-2 border-red-500/80 rounded-2xl p-5 w-full max-w-[345px] shadow-[0_0_45px_rgba(217,38,56,0.6)]">
+        <div id="qte-alert-badge" class="text-xs font-black tracking-widest text-amber-400 mb-1">🌿 12m 논두렁·수풀 유기</div>
+        <h3 id="qte-title" class="font-title text-2xl text-white mb-1">흔적을 논두렁에 숨겨라!</h3>
         <p id="qte-instruction" class="text-xs text-zinc-300 mb-3">
-          연타하여 수풀 속으로 숨기세요. <strong class="text-red-400">순찰 불빛이 비출 땐 움직이지 마세요!</strong>
+          연타하여 12m 옆 논두렁·수풀 속으로 흔적을 숨기세요. <strong class="text-red-400">순찰 불빛이 비출 땐 움직이지 마세요!</strong>
         </p>
 
         <!-- 순찰차 불빛 상태 표시기 -->
@@ -343,7 +346,7 @@
         </div>
 
         <div class="text-left text-[11px] font-bold text-emerald-300 mb-1 flex justify-between">
-          <span>수풀 은폐 진행도</span><span id="qte-pct">0%</span>
+          <span id="qte-progress-label">은폐 진행도</span><span id="qte-pct">0%</span>
         </div>
         <div class="w-full h-3.5 bg-zinc-900 rounded-full overflow-hidden border border-emerald-500/40 mb-3">
           <div id="qte-bar" class="h-full bg-gradient-to-r from-emerald-600 to-lime-400" style="width: 0%;"></div>
@@ -378,23 +381,32 @@
     <!-- =========================================================
          9. ENDING CINEMATIC OVERLAY (진엔딩 희비교차 포함)
     ========================================================== -->
-    <div id="screen-ending" class="hidden absolute inset-0 z-30 flex flex-col justify-between p-4 bg-gradient-to-b from-black/65 via-transparent to-black/92">
+    <div id="screen-ending" class="hidden absolute inset-0 z-30 flex flex-col justify-between p-4 bg-gradient-to-b from-black/70 via-transparent to-black/95">
       <div class="text-center mt-1">
-        <span id="end-badge" class="inline-block text-[10px] font-black tracking-widest px-3 py-1 rounded-full border border-white/25 bg-black/70 text-amber-300 mb-1.5">ENDING</span>
+        <span id="end-badge" class="inline-block text-[10px] font-black tracking-widest px-3 py-1 rounded-full border border-white/25 bg-black/75 text-amber-300 mb-1.5">ENDING</span>
         <h2 id="end-title" class="font-title text-2xl sm:text-3xl text-white drop-shadow-lg">《엔딩 제목》</h2>
         <div id="end-beat-label" class="text-[11px] font-bold text-zinc-300 mt-0.5"></div>
       </div>
 
-      <div id="end-box" class="bg-black/88 backdrop-blur-md border border-white/15 rounded-2xl p-4 shadow-2xl cursor-pointer">
+      <div id="end-box" class="bg-black/90 backdrop-blur-md border border-white/15 rounded-2xl p-4 shadow-2xl cursor-pointer">
         <p id="end-text" class="font-serif-kr text-sm sm:text-[15px] text-zinc-100 leading-relaxed min-h-[4.6rem] mb-3"></p>
         <div id="end-actions" class="flex gap-2"></div>
       </div>
     </div>
   </div>
 
+  <!-- 캔버스 외부 하단 깔끔한 조작부 (주행 시에만 활성화 — 하단 경찰차 시야 가림 완전 해결) -->
+  <div id="ext-controls" class="hidden w-full max-w-[500px] mt-2 flex items-center justify-between gap-2 px-1">
+    <button id="touch-left" class="btn-noir w-24 h-11 rounded-xl text-base font-black text-white">◀ 좌</button>
+    <button id="touch-brake" class="btn-noir flex-1 h-11 rounded-xl text-xs font-black text-sky-300 border-sky-500/30">
+      🛑 브레이크 (↓ / S)
+    </button>
+    <button id="touch-right" class="btn-noir w-24 h-11 rounded-xl text-base font-black text-white">우 ▶</button>
+  </div>
+
   <!-- 하단 조작 안내 -->
   <div class="w-full max-w-[500px] mt-1.5 text-center text-[11px] text-zinc-500">
-    키보드: ← → / A D 조향 · ↓ / S 브레이크 · SPACE / ENTER 대사 &amp; QTE · ESC 일시정지 | 모바일: 터치 드래그 / 버튼
+    키보드: ← → / A D 이동 · ↓ / S 브레이크 &amp; 엎드려 숨기 · SPACE / ENTER 대사 &amp; QTE · ESC 일시정지 | 모바일: 터치 / 버튼
   </div>
 
   <script>
@@ -525,6 +537,14 @@
         this.tone(620, 'sawtooth', 0.34, 0.08, 920);
         setTimeout(() => this.tone(920, 'sawtooth', 0.34, 0.08, 620), 340);
       }
+      mudStep() {
+        this.noise(0.11, 0.14, 420, 'lowpass');
+        this.tone(95 + Math.random() * 25, 'triangle', 0.07, 0.08, 52);
+      }
+      carPass() {
+        this.noise(0.75, 0.15, 780, 'bandpass');
+        this.tone(180, 'sawtooth', 0.65, 0.07, 82);
+      }
       gavelBang() {
         // 법정 망치 '탕! 탕! 탕!'
         [0, 380, 760].forEach(delay => {
@@ -549,7 +569,7 @@
         if (this.currentMode === ch) return;
         this.stopAmbience();
         this.currentMode = ch;
-        this.startRainAndEngine(true);
+        this.startRainAndEngine(ch !== 'ch4');
         let step = 0;
         if (ch === 'ch1') {
           this.loopId = setInterval(() => {
@@ -560,23 +580,25 @@
           }, 520);
         } else if (ch === 'ch2') {
           this.loopId = setInterval(() => {
-            if (step % 2 === 0) this.heartbeat();
+            this.heartbeat();
             if (step % 4 === 0) this.wiperSwish();
+            if (step % 5 === 3) this.noise(0.15, 0.055, 1800, 'bandpass');
             step++;
-          }, 480);
+          }, 460);
         } else if (ch === 'ch3') {
           this.loopId = setInterval(() => {
             this.heartbeat();
-            if (step % 7 === 5) this.siren();
-            if (step % 3 === 0) this.noise(0.15, 0.055, 1800, 'bandpass');
-            step++;
-          }, 430);
-        } else if (ch === 'ch4') {
-          this.loopId = setInterval(() => {
-            this.heartbeat();
+            if (step % 6 === 4) this.siren();
             if (step % 5 === 0) this.wiperSwish();
             step++;
-          }, 560);
+          }, 520);
+        } else if (ch === 'ch4') {
+          // 2D 횡스크롤 잠입: 엔진 없이 빗소리, 심장박동, 풀숲 바람 소리
+          this.loopId = setInterval(() => {
+            this.heartbeat();
+            if (step % 3 === 0) this.noise(0.28, 0.05, 1400, 'bandpass');
+            step++;
+          }, 680);
         }
       }
     }
@@ -621,13 +643,13 @@
     const EVIDENCE_FILES = [
       {
         id: 'e1', code: '증거 #01', time: '1991.08.04',
-        title: '1991.08.04 정선 42번 국도 덕송리 사고 조서',
-        body: '국방부 홍보영화 촬영차 강원도 정선읍 여관에 투숙. 전날부터 쏘나타 승용차를 세워두고 숙소·식당·다방을 오가며 만취한 뒤, 42번 국도 정선읍→북평면 방면 덕송리 구간을 주행하다 사고를 내고 12m 옆 숲속에 은폐했다.'
+        title: '1991.08.04 정선 42번 국도 덕송리 사고 & 논두렁 유기 조서',
+        body: '국방부 홍보영화 촬영차 정선읍 여관에 투숙. 만취 상태로 쏘나타 승용차를 몰고 42번 국도 덕송리 구간을 달리다 행인을 치어 숨지게 한 뒤, 구호 조치 대신 도로 옆 12m 떨어진 논두렁·풀숲에 시신을 유기했다.'
       },
       {
         id: 'e2', code: '증거 #02', time: '7시간 후',
-        title: '음주측정 기록표: 7시간 후 0.26%',
-        body: '사고 지점 12m 옆 숲속에서 돌아온 뒤 쏘나타 승용차 안에서 그대로 잠들었다. 7시간 뒤 현장에 도착한 경찰이 음주 측정을 했음에도 혈중알코올농도는 무려 0.26%가 기록되었다.'
+        title: '진흙 묻은 구두 & 7시간 후 음주측정 0.26%',
+        body: '12m 옆 논두렁·수풀에 시신을 유기하고 돌아와 쏘나타 안에서 그대로 잠들었다. 7시간 뒤 현장에 도착한 경찰이 음주 측정을 했음에도 혈중알코올농도는 무려 0.26%가 기록되었다.'
       },
       {
         id: 'e3', code: '증거 #03', time: '1992.07.28',
@@ -636,82 +658,82 @@
       },
       {
         id: 'e4', code: '증거 #04', time: '1993.03',
-        title: '헌재 90헌바24 위헌 결정 & 파기환송심',
-        body: '1992.04.28 헌법재판소가 당시 특가법 제5조의3 제2항 제1호에 위헌 결정을 내리면서 대법원이 원심을 파기. 문민정부 가석방이 아니라 파기환송심에서 교특법 위반·시체유기 경합범으로 최종 징역 2년, 집행유예 3년이 확정되어 1993년 3월 석방되었다.'
+        title: '헌재 90헌바24 위헌 결정 & 시체유기 경합범 집행유예',
+        body: '1992.04.28 헌법재판소가 당시 특가법 제5조의3 제2항 제1호(유기도주치사)에 위헌 결정을 내리면서 대법원이 원심을 파기. 파기환송심에서 교특법 위반·시체유기 경합범으로 최종 징역 2년, 집행유예 3년이 확정되어 1993년 3월 석방되었다.'
       },
       {
         id: 'e5', code: '증거 #05', time: '1993~2023',
-        title: '1993.03.19 복귀작 대본 & 2023 모자이크',
-        body: '1993년 3월 집행유예 석방 직후 휴식기 없이 MBC 단막극 〈사과 하나 별 둘〉의 "택시기사" 역으로 즉시 복귀. 최우수 예능인상 2회 등 24년간 활동하다 2010년대 인터넷 재조명(킬러조 밈), 2017년 마지막 방송, 2023년 방송 자료화면 얼굴 모자이크 처리로 귀결되었다.'
+        title: '1993.03.19 "택시기사" 복귀 & 2023 모자이크',
+        body: '논두렁 시신 유기 사건으로 집행유예 석방 직후 휴식기 없이 MBC 단막극 〈사과 하나 별 둘〉의 "택시기사" 역으로 복귀. 24년간 활동하다 2010년대 인터넷 재조명(킬러조 밈), 2017년 마지막 방송, 2023년 방송 자료화면 얼굴 모자이크 처리로 귀결되었다.'
       }
     ];
 
     const CHAPTERS_META = [
       { id: 'prologue', tag: 'PROLOGUE', time: '08.03~04', title: '정선읍 여관과 회식 자리', res: 10 },
       { id: 'ch1', tag: 'CHAPTER 1', time: '42번 국도', title: '덕송리 구간 만취 주행 (BAC 0.26%)', res: 25 },
-      { id: 'ch2', tag: 'CHAPTER 2', time: '12m 숲속', title: '깨진 우측 헤드라이트와 7시간의 잠', res: 55 },
-      { id: 'ch3', tag: 'CHAPTER 3', time: '새벽 안개', title: '안개와 망각의 악몽', res: 80 },
-      { id: 'ch4', tag: 'CHAPTER 4', time: '06:30~07:00', title: '경찰 단속 돌파 & 안개 너머의 불빛', res: 100 }
+      { id: 'ch2', tag: 'CHAPTER 2', time: '안개 & 악몽', title: '깨진 헤드라이트와 논두렁의 환각', res: 60 },
+      { id: 'ch3', tag: 'CHAPTER 3', time: '06:30 단속', title: '경찰 단속 돌파 & 안개 너머의 불빛', res: 85 },
+      { id: 'ch4', tag: 'CHAPTER 4', time: '2D 횡스크롤', title: '12미터의 어둠 — 논두렁 유기 잠입', res: 100 }
     ];
 
     const ENDINGS_META = [
       {
         id: 'true_end', badge: 'TRUE ENDING (진엔딩)', title: '《조명 아래의 두 얼굴》',
-        hint: 'Chapter 4의 경찰 단속을 뚫고 희미한 불빛에 도달하세요.',
+        hint: 'Chapter 3에서 불빛을 피하지 못한 뒤, Chapter 4 (2D 횡스크롤) 12m 논두렁 유기를 완수하세요.',
         beats: [
           {
-            label: 'BEAT 1 · 1991.08.04 정선 42번 국도 덕송리 — 7시간 후 BAC 0.26%',
+            label: 'BEAT 1 · 1991.08.04 정선 42번 국도 덕송리 — 12m 논두렁과 BAC 0.26%',
             scene: 'ep_dawn', sfx: 'mournful',
-            text: '12미터 옆 숲속과 찌그러진 쏘나타. 7시간을 차 안에서 자고 깨어난 뒤 측정한 혈중알코올농도는 여전히 0.26%였다.'
+            text: '12미터 떨어진 도로 옆 논두렁·풀숲에 시신을 유기하고 돌아와 쏘나타 안에서 잠들었다. 7시간 뒤 깨어나 측정한 혈중알코올농도는 여전히 0.26%였다.'
           },
           {
-            label: 'BEAT 2 · 법정 — 1심 3년 → 2심 5년 → 헌재 위헌(90헌바24) → 집행유예',
+            label: 'BEAT 2 · 법정 — 유기도주치사 위헌(90헌바24) → 시체유기 경합범 집행유예',
             scene: 'ep_court', sfx: 'gavel',
-            text: '법봉이 세 번 울렸다. 1심 징역 3년, 2심 징역 5년, 대법원 92도999 심신미약 불가 판례. 그러나 1992년 4월 헌재의 특가법 위헌 결정으로 원심이 파기되었고, 파기환송심에서 최종 징역 2년, 집행유예 3년으로 1993년 3월 석방되었다.'
+            text: '법봉이 세 번 울렸다. 1심 3년, 2심 5년, 대법원 92도999 심신미약 불가 판례. 그러나 1992년 4월 특가법 유기도주치사 조항이 위헌 결정을 받으며 원심이 파기됐고, 파기환송심에서 교특법·시체유기 경합범으로 징역 2년, 집행유예 3년을 선고받아 1993년 3월 석방되었다.'
           },
           {
-            label: 'BEAT 3 · 희비의 교차 — 멈춰버린 1991.08.04 vs 1993.03 "택시기사" 복귀',
+            label: 'BEAT 3 · 희비의 교차 — 논두렁에 멈춘 가족의 시간 vs 1993.03 "택시기사" 복귀',
             scene: 'ep_split', sfx: 'fanfare',
-            text: '피해자 가족의 시간은 1991년 8월 4일에 멈춰 산산조각 났다. 반면 그는 1993년 3월 석방 직후 휴식기 없이 단막극 "택시기사" 역으로 복귀해, 최우수 예능인상을 휩쓸며 24년간 화려한 스포트라이트를 누렸다.'
+            text: '피해자 가족의 시간은 1991년 8월 4일 덕송리 논두렁에 멈춰 산산조각 났다. 반면 그는 석방 직후 휴식기 없이 단막극 "택시기사" 역으로 복귀해, 최우수 예능인상을 휩쓸며 24년간 화려한 스포트라이트를 누렸다.'
           },
           {
             label: 'FINAL · 24년의 망각, 그리고 뒤늦은 모자이크',
             scene: 'ep_swallow', sfx: 'fanfare',
-            text: '화려한 조명이 비극을 집어삼킨 24년. 그러나 2010년대 재조명과 2017년 하차 끝에, 2023년 방송 화면 속 그의 웃는 얼굴 위에는 결국 두꺼운 모자이크가 씌워졌다.'
+            text: '화려한 조명이 논두렁의 비극을 집어삼킨 24년. 그러나 2010년대 재조명과 2017년 하차 끝에, 2023년 방송 화면 속 그의 웃는 얼굴 위에는 결국 두꺼운 모자이크가 씌워졌다.'
           }
         ]
       },
       {
         id: 'bad_end', badge: 'BAD ENDING (배드 엔딩)', title: '《42번 국도의 망령》',
-        hint: '주행 중 차체/정신력을 모두 잃거나 QTE 공황이 100%에 도달하세요.',
+        hint: '주행 중 체력 소진, 과감속, 중간 QTE 실패, 또는 4스테이지 잠입 중 전조등에 발각되세요.',
         beats: [
           {
             label: '42번 국도 · 멈춰버린 시계',
             scene: 'ep_bad', sfx: 'siren',
-            text: '핸들이 말을 듣지 않는다. 붉고 푸른 사이렌 불빛과 끊임없는 환청 속에서, 당신은 안개 낀 42번 국도의 밤을 영원히 헤매게 된다.'
+            text: '엔진이 멎고 사방에서 붉고 푸른 사이렌 불빛이 조여온다. 12m 옆 논두렁의 진흙 냄새와 환청 속에서, 당신은 42번 국도의 밤을 영원히 벗어나지 못한다.'
           }
         ]
       },
       {
         id: 'hidden_end', badge: 'HIDDEN ENDING (히든 엔딩)', title: '《멈춰 선 새벽》',
-        hint: '소주병을 단 한 병도 마시지 않고, Chapter 4 불빛 앞에서 브레이크(S / ↓)를 길게 눌러 멈추세요.',
+        hint: 'Chapter 3에서 소주를 피하거나 찬바람(🍃)으로 혈중알코올농도(BAC 0.12% 이하)를 낮춘 뒤, 마지막 불빛 앞에서 브레이크를 끝까지 밟아 멈추세요.',
         beats: [
           {
-            label: '05:30 · 아슬아슬하게 멈춰 선 바퀴',
+            label: '07:00 · 아슬아슬하게 멈춰 선 바퀴',
             scene: 'ep_hidden', sfx: 'mournful',
-            text: '끼이익—! 타이어가 젖은 아스팔트를 움켜쥐며, 안개 속 사람 바로 앞에서 차가 완전히 멈춰 섰다.'
+            text: '끼이익—! 타이어가 젖은 아스팔트를 움켜쥐며, 안개 속 사람 바로 앞에서 차가 완전히 멈춰 섰다. 논두렁의 비극도, 24년의 기만도 일어나지 않았다.'
           },
           {
             label: '맑게 갠 아침의 42번 국도',
             scene: 'ep_hidden', sfx: null,
-            text: '안개가 걷히고 평온한 아침 햇살이 비춘다. 비극은 결코 피할 수 없는 우연이 아니었다. 핸들을 잡기 전, 단 한 번의 선택이었다.'
+            text: '안개가 걷히고 평온한 아침 햇살이 비춘다. 비극은 결코 피할 수 없는 우연이 아니었다. 핸들을 잡기 전, 그리고 브레이크를 밟은 단 한 번의 선택이었다.'
           }
         ]
       }
     ];
 
     /*************************************************************************
-     * 3. VISUAL NOVEL SCRIPTS (100% 술 · 도로 · 운전)
+     * 3. VISUAL NOVEL SCRIPTS (술 · 도로 · 운전 · 12m 논두렁 시신 유기)
      *************************************************************************/
     const VN_SCRIPTS = {
       prologue: {
@@ -727,59 +749,60 @@
         label: 'CHAPTER 1 · 42번 국도 덕송리 구간 (BAC 0.26%)', scene: 'road_night',
         lines: [
           { speaker: '42번 국도 · 덕송리', text: '정선읍에서 북평면 방면으로 이어지는 42번 국도. 혈중알코올농도 0.26%에 육박하는 만취 상태로 앞유리가 뿌옇게 흔들린다.' },
-          { speaker: '주행 안내', text: '← → (또는 A / D / 드래그)로 어두운 그림자를 피하세요. 🍶소주병은 시야를 더 흐리게 하고, 🍃찬바람은 2초간 시야를 선명하게 합니다.' }
+          { speaker: '주행 안내', text: '← →(A/D) 조향, ↓(S) 브레이크로 감속해 피할 수 있지만 너무 오래 느려지면 뒤에서 따라잡힙니다!' }
         ]
       },
       ch1_post: {
-        label: '덕송리 구간 · 둔탁한 충격', scene: 'road_night',
+        label: '덕송리 구간 · 균열이 시작되다', scene: 'road_night',
         lines: [
           { speaker: '충격음', text: '끼이익———— 쿵!!', sfx: 'thud' },
-          { speaker: '킬러조', text: '헉...!! 방금 뭘 밟은 거지...? 쏘나타 우측 헤드라이트가 깨졌잖아!' },
-          { speaker: '킬러조', text: '...짐승이었겠지. 술기운 때문에 헛것을 본 거야.' },
-          { speaker: '기록', text: '📁 증거 [#01 덕송리 사고 조서], [#02 7시간 후 BAC 0.26%]가 갓길 기록실에 저장되었습니다.' }
+          { speaker: '킬러조', text: '헉...!! 방금 뭘 친 거지...? 쏘나타 우측 헤드라이트가 박살났잖아... 에이, 짐승이었겠지. 멈추면 안 돼!' },
+          { speaker: '42번 국도', text: '가속 페달을 밟으며 현실을 외면했지만, 깨진 전조등 너머로 짙은 산안개와 끔찍한 환각이 몰려오기 시작한다.' },
+          { speaker: '기록', text: '📁 증거 [#01 덕송리 사고 조서], [#02 진흙 구두 & BAC 0.26%]가 기록실에 저장되었습니다.' }
         ]
       },
       ch2_pre: {
-        label: 'CHAPTER 2 · 깨진 헤드라이트와 12m 숲속', scene: 'road_night',
+        label: 'CHAPTER 2 · 깨진 헤드라이트와 논두렁의 환각', scene: 'fog_night',
         lines: [
-          { speaker: '42번 국도 · 12m 숲속', text: '우측 헤드라이트가 깨져 깜박거린다. 오른쪽 차선은 칠흑 같은 어둠에 잠겨 있다.' },
-          { speaker: '킬러조', text: '빗물 웅덩이에서 차가 미끄러진다... 도로 옆 그림자들이 자꾸 사람 형상처럼 보여...' }
+          { speaker: '42번 국도 · 짙은 안개', text: '우측 헤드라이트가 깨져 오른쪽 논두렁 쪽이 캄캄하다. 빗물 웅덩이와 짙은 산안개, 그리고 극심한 졸음이 운전대를 덮친다.' },
+          { speaker: '환청', text: '도로 양옆 논두렁 풀숲에서 무언가 바스락거린다... "논두렁에 숨기면 아무도 몰라..."' }
         ]
       },
       ch2_post: {
-        label: '7시간의 잠 · 0.26%', scene: 'bushes_rain',
+        label: '새벽 안개 돌파 · 가까워지는 사이렌', scene: 'fog_night',
         lines: [
-          { speaker: '쏘나타 운전석', text: '12미터 옆 숲속에서 돌아와 다시 차에 올랐다. 극심한 취기가 쏟아지며 그대로 운전석에서 7시간을 곯아떨어졌다.' },
-          { speaker: '7시간 후', text: '누군가 차창을 두드리는 소리. 경찰의 음주측정기에 찍힌 숫자는 7시간이 지난 뒤에도 믿기 힘든 0.26%였다.' },
-          { speaker: '기록', text: '📁 증거 [#03 대법원 92도999 판결문]이 갓길 기록실에 저장되었습니다.' }
+          { speaker: '42번 국도', text: '안개와 졸음의 악몽을 간신히 뚫고 나왔다. 하지만 저 앞 도로에 붉고 푸른 경찰 경광등이 번쩍이기 시작한다.' },
+          { speaker: '기록', text: '📁 증거 [#03 대법원 92도999 판결문], [#04 헌재 90헌바24 집행유예]가 기록실에 저장되었습니다.' }
         ]
       },
       ch3_pre: {
-        label: 'CHAPTER 3 · 새벽 안개와 망각의 악몽', scene: 'fog_night',
+        label: 'CHAPTER 3 · 06:30 경찰 단속 & 안개 너머의 불빛', scene: 'fog_dawn',
         lines: [
-          { speaker: '새벽 03:00 · 산안개', text: '눈꺼풀이 천근만근 무겁다. 짙은 안개가 도로 상단을 집어삼키고, 양옆 수풀에서 자꾸 바스락거리는 소리가 들린다.' },
-          { speaker: '환청', text: '"눈만 감으면 없어져..." "아무도 못 봤어..." 백미러 너머로 환각 같은 순찰 불빛이 스쳐 지나간다.' }
+          { speaker: '06:30 · 덕송리 검문소', text: '사이렌 소리가 사방에서 울려 퍼진다. 붉고 푸른 경광등을 켠 경찰차들과 검문소 바리케이드가 42번 국도를 가로막고 있다.' },
+          { speaker: '킬러조', text: '안 돼, 잡히면 끝장이야! 검문소 포위망을 뚫고 저 안개 너머로 빠져나가야 해...!' }
         ]
       },
-      ch3_post: {
-        label: '새벽 05:00 · 끝나지 않는 악몽', scene: 'fog_night',
+      ch3_twist: {
+        label: '충격 · 희미한 불빛의 정체 (해상도 100%)', scene: 'twist_impact',
         lines: [
-          { speaker: '42번 국도', text: '손이 떨려 핸들을 잡기조차 힘들다. 동이 트기 시작했다. 경찰 검문소가 보이기 시작한다.' },
-          { speaker: '기록', text: '📁 증거 [#04 헌재 90헌바24 & 파기환송심]이 갓길 기록실에 저장되었습니다.' }
+          { speaker: '정적', text: '산산조각 난 앞유리. 깨진 전조등. 모든 안개와 술기운이 단숨에 걷혔다.' },
+          { speaker: '킬러조', text: '도착한 게 아니었다... 저 희미한 불빛은, 도로 한가운데 서 있던 사람이었다...!' },
+          { speaker: '42번 국도 갓길', text: '떨리는 손으로 쏘나타의 문을 열었다. 119를 불러야 했지만, 눈앞에 들어온 건 도로 옆 12미터 아래 어두운 논두렁과 우거진 풀숲이었다.' }
         ]
       },
       ch4_pre: {
-        label: 'CHAPTER 4 · 06:30 경찰 단속 & 안개 너머의 불빛', scene: 'fog_dawn',
+        label: 'CHAPTER 4 · 12미터의 어둠 (2D 횡스크롤 잠입)', scene: 'bushes_rain',
         lines: [
-          { speaker: '06:30 · 덕송리 검문소', text: '사이렌 소리가 사방에서 울려 퍼진다. 붉고 푸른 경광등을 켠 경찰차들과 검문소 바리케이드가 42번 국도를 가로막고 있다.' },
-          { speaker: '킬러조', text: '안 돼, 여기서 잡힐 순 없어! 경찰차들을 피해 저 안개 너머로 빠져나가야 해...!' }
+          { speaker: '42번 국도 갓길 · 하차', text: '비상등을 켠 쏘나타 옆에서 도로 아래 진흙 논두렁으로 내려섰다. 12미터 앞 깊은 풀숲까지 흔적을 끌고 가야 한다.' },
+          { speaker: '잠입 조작 안내', text: '→(D) 키로 천천히 전진하세요. 위쪽 국도로 차량이나 순찰차 전조등이 다가오면 반드시 ↓(S) 또는 [엎드려 숨기]를 꾹 눌러 풀숲에 몸을 숨겨야 합니다!' }
         ]
       },
-      ch4_twist: {
-        label: '07:00 · 깨어난 진실 (해상도 100%)', scene: 'twist_impact',
+      ch4_post: {
+        label: '12m 논두렁 유기 완료 · 7시간의 잠', scene: 'bushes_rain',
         lines: [
-          { speaker: '정적', text: '산산조각 난 앞유리. 깨진 전조등. 모든 안개와 술기운이 단숨에 걷혔다.' },
-          { speaker: '킬러조', text: '도착한 게 아니었다. 저 희미한 불빛은... 사람이었다.' }
+          { speaker: '쏘나타 운전석', text: '12미터 떨어진 논두렁 깊은 풀숲에 시신을 유기하고 진흙투성이 구두로 다시 차에 기어올랐다.' },
+          { speaker: '7시간 후 · BAC 0.26%', text: '극심한 취기가 쏟아지며 그대로 차 안에서 7시간을 곯아떨어졌다. 경찰이 창문을 두드렸을 때 측정된 혈중알코올농도는 무려 0.26%였다.' },
+          { speaker: '기록', text: '📁 증거 [#05 1993 "택시기사" 복귀 & 2023 모자이크]가 기록실에 저장되었습니다.' }
         ]
       }
     };
@@ -835,11 +858,19 @@
       hudBar: document.getElementById('hud-bar'),
       hudSubLeft: document.getElementById('hud-sub-left'),
       hudSubRight: document.getElementById('hud-sub-right'),
+      hudStallWrap: document.getElementById('hud-stall-wrap'),
+      hudStallPct: document.getElementById('hud-stall-pct'),
+      hudStallBar: document.getElementById('hud-stall-bar'),
       hudWhisper: document.getElementById('hud-whisper'),
       hudWhisperText: document.getElementById('hud-whisper-text'),
       hudBrakeHint: document.getElementById('hud-brake-hint'),
+      hudBrakeTitle: document.getElementById('hud-brake-title'),
       climaxBrakeBar: document.getElementById('climax-brake-bar'),
-      hudControls: document.getElementById('hud-controls'),
+      extControls: document.getElementById('ext-controls'),
+      qteAlertBadge: document.getElementById('qte-alert-badge'),
+      qteTitle: document.getElementById('qte-title'),
+      qteInstruction: document.getElementById('qte-instruction'),
+      qteProgressLabel: document.getElementById('qte-progress-label'),
       qteBeamBox: document.getElementById('qte-beam-box'),
       qtePct: document.getElementById('qte-pct'),
       qteBar: document.getElementById('qte-bar'),
@@ -873,6 +904,11 @@
       bac: 0.18,
       sojuCount: 0,
       drunk: 0.65,
+      speed: 74,
+      stallDanger: 0,
+      brakeSoundCd: 0,
+      midEventTriggered: false,
+      midEventType: null,
       hydroplaneTimer: 0,
       clearVisionTimer: 0,
       whisperTimer: 0,
@@ -885,6 +921,28 @@
       climaxBrakeHold: 0, // 0 -> 1 (히든 엔딩용)
       climaxTwistDone: false,
       ptsdFlashTimer: 0,
+
+      // Ch4 (2D 횡스크롤 12m 논두렁 유기 잠입 상태)
+      side: {
+        dist: 0,
+        maxDist: 12.0,
+        crouching: false,
+        suspicion: 0,
+        walkAnim: 0,
+        stepCd: 0,
+        lightPhase: 'idle', // 'idle', 'warn', 'sweep'
+        lightTimer: 3.0,
+        lightType: 'car',   // 'car' | 'police'
+        lightDir: -1,
+        sweepX: W + 160,
+        mudZones: [2.8, 6.2, 9.4],
+        reeds: Array.from({ length: 56 }, (_, i) => ({
+          m: (i / 56) * 14,
+          h: 46 + (i * 19) % 44,
+          lean: ((i * 7) % 10 - 5) * 0.04,
+          front: i % 3 === 0
+        }))
+      },
 
       player: { x: W / 2, y: H - 135, vx: 0, targetX: null, w: 46, h: 78, invuln: 0 },
       obstacles: [],
@@ -922,6 +980,8 @@
       el.overlayPause.classList.add('hidden');
       el.btnGlobalPause.classList.add('hidden');
       el.hudBrakeHint.classList.add('hidden');
+      el.hudStallWrap.classList.add('hidden');
+      el.extControls.classList.add('hidden');
     }
 
     function openTitle() {
@@ -959,11 +1019,11 @@
       el.screenHub.classList.remove('hidden');
 
       let res = 10, clock = '22:30', bac = '0.18%', mental = '만취 / 무감각';
-      if (saveData.cleared.ch4) { res = 100; clock = '05:35'; bac = '0.02%'; mental = '완전한 각성'; }
-      else if (saveData.cleared.ch3) { res = 80; clock = '05:30'; bac = '0.05%'; mental = '극심한 피로 / 착각'; }
-      else if (saveData.cleared.ch2) { res = 55; clock = '03:00'; bac = '0.09%'; mental = '불안 / 망각 도피'; }
-      else if (saveData.cleared.ch1) { res = 25; clock = '00:30'; bac = '0.14%'; mental = '현실 부정'; }
-      else if (saveData.cleared.prologue) { res = 15; clock = '23:00'; bac = '0.18%'; mental = '만취 상태'; }
+      if (saveData.cleared.ch4) { res = 100; clock = '07:00'; bac = '0.26%'; mental = '완전한 각성 / 7시간의 잠'; }
+      else if (saveData.cleared.ch3) { res = 85; clock = '06:45'; bac = '0.26%'; mental = '충격 / 논두렁 유기 직전'; }
+      else if (saveData.cleared.ch2) { res = 60; clock = '06:30'; bac = '0.18%'; mental = '극심한 불안 / 단속 포위'; }
+      else if (saveData.cleared.ch1) { res = 25; clock = '01:00'; bac = '0.22%'; mental = '현실 부정 / 환각'; }
+      else if (saveData.cleared.prologue) { res = 15; clock = '23:00'; bac = '0.26%'; mental = '만취 상태'; }
 
       el.hubClock.textContent = clock;
       el.hubBac.textContent = bac;
@@ -1111,46 +1171,88 @@
       } else if (chId === 'ch1') startVN('ch1_pre', () => startArcade('ch1'));
       else if (chId === 'ch2') startVN('ch2_pre', () => startArcade('ch2'));
       else if (chId === 'ch3') startVN('ch3_pre', () => startArcade('ch3'));
-      else if (chId === 'ch4') startVN('ch4_pre', () => startArcade('ch4'));
+      else if (chId === 'ch4') startVN('ch4_pre', () => startSideScroll());
     }
 
     /*************************************************************************
-     * 7. ARCADE DRIVING ENGINE (CH 1 ~ CH 4 + CH 4 FAINT LIGHT CLIMAX)
+     * 7. ARCADE DRIVING ENGINE (CH 1 ~ CH 3) + 2D SIDE-SCROLL (CH 4)
      *************************************************************************/
     const WHISPERS = {
       ch1: [
-        '23:00 — 빗방울이 앞유리를 때린다. 시야가 뿌옇게 흔들린다.',
+        '23:00 — 빗방울이 앞유리를 때린다. 브레이크(↓/S)로 감속할 수 있지만 너무 느리면 위험하다.',
         '어둠 속 검은 그림자들... 술기운 때문에 헛것이 보이나?',
         '찬바람을 쐬면 잠시 정신이 맑아진다...'
       ],
       ch2: [
-        '00:30 — 우측 헤드라이트가 깨져 오른쪽이 캄캄하다.',
-        '빗물 웅덩이를 밟으면 핸들이 미끄러진다. 조심해!',
-        '우산, 코트 자락, 떨어진 구두... 저건 짐승이 아니야.'
+        '우측 헤드라이트가 깨져 오른쪽 논두렁 쪽이 캄캄하다. 빗물 웅덩이와 안개가 앞을 가린다.',
+        '양옆 논두렁 풀숲에서 바스락거리는 소리! 누군가 튀어나온다!',
+        '극심한 졸음과 환각... 논두렁에 숨기면 아무도 모를 거야...'
       ],
       ch3: [
-        '03:00 — 짙은 안개가 앞을 가린다. 눈꺼풀이 무겁다...',
-        '양옆 수풀에서 바스락거리는 소리! 누군가 튀어나온다!',
-        '눈만 감으면 없어져... 아무도 못 봤어...'
-      ],
-      ch4: [
-        '06:30 — 경찰차 경광등이 사방에서 조여온다! 검문소 바리케이드를 피해 돌파하라!',
-        '뒤에서도 순찰차가 추격한다! 사이렌 소리가 귀를 찢는다!',
+        '06:30 — 경찰차 경광등이 사방에서 조여온다! 소주를 마시면 시야가 흐려지고 브레이크가 밀린다!',
+        '뒤에서도 순찰차가 추격한다! 찬바람(🍃)으로 BAC를 0.12% 이하로 유지해야 위급할 때 멈출 수 있다!',
         '조금만 더... 저 짙은 새벽 안개만 뚫고 나가면 끝이야...'
       ]
     };
 
+    function setControlLabels(isSideScroll) {
+      const bL = document.getElementById('touch-left');
+      const bM = document.getElementById('touch-brake');
+      const bR = document.getElementById('touch-right');
+      if (isSideScroll) {
+        bL.textContent = '◀ 뒤로';
+        bM.textContent = '🌿 엎드려 숨기 (↓ / S)';
+        bR.textContent = '앞으로 ▶';
+      } else {
+        bL.textContent = '◀ 좌';
+        bM.textContent = '🛑 브레이크 (↓ / S)';
+        bR.textContent = '우 ▶';
+      }
+    }
+
+    function startSideScroll() {
+      state.mode = 'PLAY';
+      state.ch = 'ch4';
+      state.keys.left = false; state.keys.right = false; state.keys.brake = false;
+      state.side.dist = 0;
+      state.side.crouching = false;
+      state.side.suspicion = 0;
+      state.side.walkAnim = 0;
+      state.side.stepCd = 0;
+      state.side.lightPhase = 'idle';
+      state.side.lightTimer = 2.6;
+      state.side.lightType = 'car';
+      state.side.lightDir = -1;
+      state.side.sweepX = W + 180;
+      canvas.style.filter = 'none';
+
+      hideAllScreens();
+      setControlLabels(true);
+      el.screenHud.classList.remove('hidden');
+      el.btnGlobalPause.classList.remove('hidden');
+      el.extControls.classList.remove('hidden');
+
+      audio.startChapterAmbience('ch4');
+      showWhisper('→(D) 로 12m 앞 깊은 논두렁까지 끌고 가라. 전조등이 다가오면 ↓(S) 로 풀숲에 엎드려라!', 6.0);
+    }
+
     function startArcade(chId) {
-      const durations = { ch1: 36, ch2: 40, ch3: 44, ch4: 34 }; // ch4는 34초간 경찰차·검문소 돌파 후 불빛 클라이맥스 진입
+      if (chId === 'ch4') { startSideScroll(); return; }
+      const durations = { ch1: 34, ch2: 44, ch3: 38 }; // Ch2(2+3 통합), Ch3(경찰 단속 + 불빛 반전)
       state.mode = 'PLAY';
       state.ch = chId;
       state.chTimer = 0;
       state.chDuration = durations[chId];
       state.hp = 3;
       state.maxHp = 3;
-      state.bac = chId === 'ch1' ? 0.26 : chId === 'ch2' ? 0.26 : chId === 'ch3' ? 0.16 : 0.08;
+      state.bac = chId === 'ch1' ? 0.20 : chId === 'ch2' ? 0.16 : 0.11;
       state.sojuCount = 0;
-      state.drunk = chId === 'ch1' ? 0.65 : chId === 'ch2' ? 0.35 : chId === 'ch3' ? 0.22 : 0.1;
+      state.drunk = chId === 'ch1' ? 0.65 : chId === 'ch2' ? 0.32 : 0.12;
+      state.speed = 74;
+      state.stallDanger = 0;
+      state.brakeSoundCd = 0;
+      state.midEventTriggered = false;
+      state.midEventType = null;
       state.hydroplaneTimer = 0;
       state.clearVisionTimer = 0;
       state.whisperStep = 0;
@@ -1173,9 +1275,10 @@
       state.player.invuln = 1.2;
 
       hideAllScreens();
+      setControlLabels(false);
       el.screenHud.classList.remove('hidden');
       el.btnGlobalPause.classList.remove('hidden');
-      el.hudControls.classList.remove('hidden');
+      el.extControls.classList.remove('hidden');
 
       audio.startChapterAmbience(chId);
       showWhisper(WHISPERS[chId][0]);
@@ -1195,42 +1298,38 @@
       if (state.ch === 'ch1') {
         state.obstacles.push({ x, y: -55, w: 38, h: 44, sp: spBase, kind: 'blob' });
       } else if (state.ch === 'ch2') {
+        // 기존 Ch2 + Ch3 통합: 웅덩이·우비·우산·구두 + 논두렁 풀숲 돌진 + 환청 텍스트
         const r = Math.random();
-        const kind = r < 0.3 ? 'puddle' : r < 0.55 ? 'raincoat' : r < 0.8 ? 'umbrella' : 'shoe';
-        state.obstacles.push({ x, y: -50, w: kind === 'puddle' ? 68 : 38, h: kind === 'puddle' ? 40 : 44, sp: spBase, kind });
-      } else if (state.ch === 'ch3') {
-        if (Math.random() < 0.42) {
+        if (r < 0.24) {
           const side = Math.random() < 0.5 ? 'left' : 'right';
           state.bushWarnings.push({ side, y: 170 + Math.random() * 250, timer: 0.78 });
         } else {
-          state.obstacles.push({ x, y: -55, w: 38, h: 46, sp: spBase, kind: 'raincoat' });
+          const kind = r < 0.44 ? 'puddle' : r < 0.68 ? 'raincoat' : r < 0.84 ? 'umbrella' : 'shoe';
+          state.obstacles.push({ x, y: -50, w: kind === 'puddle' ? 68 : 38, h: kind === 'puddle' ? 40 : 44, sp: spBase, kind });
         }
-        if (Math.random() < 0.35) {
-          const texts = ['눈만 감으면 없어져', '아무도 못 봤어', '고라니였을 거야'];
+        if (Math.random() < 0.34) {
+          const texts = ['논두렁에 숨겼어', '12미터 풀숲', '진흙을 털어내', '아무도 못 봤어'];
           state.floatingWhispers.push({ x: 110 + Math.random() * 280, y: -20, text: texts[Math.floor(Math.random() * texts.length)], sp: 170 });
         }
-      } else if (state.ch === 'ch4') {
+      } else if (state.ch === 'ch3') {
+        // Ch3: 전방 스윕 경찰차, 후방 고속 추격 경찰차, 검문소 바리케이드, 순간 PTSD 플래시
         const r = Math.random();
-        if (r < 0.36) {
-          // 전방 순찰차 (차선 스윕)
-          state.obstacles.push({
-            x, y: -75, w: 46, h: 78, sp: spBase * 0.92,
-            vx: (Math.random() < 0.5 ? -1 : 1) * (55 + Math.random() * 45),
-            kind: 'police_car'
-          });
-          if (Math.random() < 0.45) audio.siren();
-        } else if (r < 0.62) {
-          // 후방 추격 경찰차 경고 표시 후 고속 진입
-          const laneX = 95 + Math.random() * (W - 190);
-          state.pursuitWarnings.push({ x: laneX, timer: 0.9 });
+        if (r < 0.32) {
+          const drift = (Math.random() < 0.5 ? -1 : 1) * (55 + Math.random() * 45);
+          state.obstacles.push({ x, y: -75, vx: drift, w: 46, h: 78, sp: spBase * 0.92, kind: 'police_car' });
+          if (Math.random() < 0.5) audio.siren();
+        } else if (r < 0.56) {
+          const px = Math.max(96, Math.min(W - 96, state.player.x + (Math.random() - 0.5) * 90));
+          state.pursuitWarnings.push({ x: px, timer: 0.95 });
           audio.siren();
-        } else if (r < 0.85) {
-          // 검문소 바리케이드 + 라바콘
-          state.obstacles.push({ x, y: -50, w: 96, h: 28, sp: spBase, kind: 'barricade' });
+        } else if (r < 0.82) {
+          state.obstacles.push({ x, y: -45, w: 94, h: 28, sp: spBase * 0.88, kind: 'barricade' });
         } else {
-          // 순간 PTSD 플래시 + 실루엣
+          state.obstacles.push({ x, y: -55, w: 38, h: 46, sp: spBase, kind: 'raincoat' });
+        }
+        if (Math.random() < 0.14) {
           state.ptsdFlashTimer = 0.22;
-          state.obstacles.push({ x, y: -60, w: 38, h: 46, sp: spBase * 1.05, kind: 'raincoat' });
+          audio.heartbeat();
         }
       }
     }
@@ -1253,49 +1352,94 @@
       if (state.hp <= 0) triggerEnding('bad_end');
     }
 
-    // Ch2 클라이맥스: 12m 수풀 은폐 QTE
-    function startCh2BushQte() {
+    // Ch2, Ch3 중간 인터랙티브 이벤트 (Ch1 제외)
+    function startMidStageEvent(chId) {
       state.mode = 'QTE';
-      state.qte = { progress: 12, panic: 0, beamTimer: 1.8, beamActive: false };
+      state.keys.brake = false;
+      state.qte = { progress: 12, panic: 0, beamTimer: 1.7, beamActive: false };
+
+      if (chId === 'ch2') {
+        state.midEventType = 'mud_drowsy';
+        el.qteAlertBadge.textContent = '👁️ CH 2 중간 이벤트 · 논두렁 환각 & 극심한 졸음';
+        el.qteTitle.textContent = '졸음과 진흙 손을 떨쳐내라!';
+        el.qteInstruction.innerHTML = '안개 속 환각과 졸음이 덮칩니다! 연타해 정신을 차리세요. <strong class="text-red-400">붉은 섬광이 번쩍일 땐 멈추세요!</strong>';
+        el.qteProgressLabel.textContent = '정신 각성도';
+      } else {
+        state.midEventType = 'checkpoint_escape';
+        el.qteAlertBadge.textContent = '🚨 CH 3 중간 이벤트 · 덕송리 검문소 포위 돌파';
+        el.qteTitle.textContent = '검문소 포위망을 뚫어라!';
+        el.qteInstruction.innerHTML = '순찰차가 차선을 막았습니다! 연타해 가속하며 빠져나가세요. <strong class="text-red-400">탐조등이 차창을 비출 땐 멈추세요!</strong>';
+        el.qteProgressLabel.textContent = '포위망 돌파율';
+      }
+
       el.overlayQte.classList.remove('hidden');
       audio.siren();
     }
 
+    // 중간 QTE 연타 입력 처리
     function mashQte() {
       if (state.mode !== 'QTE') return;
+      audio.init();
       if (state.qte.beamActive) {
-        // 순찰 불빛이 비출 때 움직이면 공황 증가!
-        state.qte.panic = Math.min(100, state.qte.panic + 22);
-        state.shakeTimer = 0.2; state.shakePower = 10;
-        audio.thud();
+        state.qte.panic = Math.min(100, state.qte.panic + 26);
+        state.flashColor = '#d92638';
+        state.flashAlpha = 0.55;
+        state.shakeTimer = 0.22;
+        state.shakePower = 10;
+        audio.siren();
+        if (state.qte.panic >= 100) {
+          el.overlayQte.classList.add('hidden');
+          triggerEnding('bad_end');
+        }
       } else {
         state.qte.progress = Math.min(100, state.qte.progress + 11);
-        audio.noise(0.09, 0.16, 1300, 'highpass');
-      }
-      if (state.qte.progress >= 100) {
-        el.overlayQte.classList.add('hidden');
-        completeChapter();
-      } else if (state.qte.panic >= 100) {
-        el.overlayQte.classList.add('hidden');
-        triggerEnding('bad_end');
+        audio.click();
+        if (state.qte.progress >= 100) {
+          el.overlayQte.classList.add('hidden');
+          state.mode = 'PLAY';
+          state.player.invuln = 1.6;
+          showWhisper(
+            state.midEventType === 'mud_drowsy'
+              ? '정신을 차렸다! 짙은 안개 너머로 계속 달려라!'
+              : '검문소 포위망을 뚫었다! 조금만 더 가면 된다!',
+            3.0
+          );
+        }
       }
     }
 
-    // Ch4 Phase 2: 희미한 불빛 착각 클라이맥스 시작
-    function startCh4FaintLightClimax() {
+    // Ch3 Phase 2: 희미한 불빛 착각 클라이맥스 시작 (BAC 0.12% 이하일 때만 완전 제동 가능)
+    function startFaintLightClimax() {
       state.climaxActive = true;
       state.climaxProgress = 0;
       state.climaxBrakeHold = 0;
+      state.stallDanger = 0;
       state.obstacles = [];
       state.items = [];
       state.pursuitWarnings = [];
       state.ptsdFlashTimer = 0;
+      el.hudStallWrap.classList.add('hidden');
       audio.stopAmbience();
       audio.startRainAndEngine(true);
-      showWhisper('사이렌이 멈췄다... 저기 희미한 불빛이 보인다. 드디어 도착했어... 저 불빛만 가면 돼...', 8.0);
-      if (saveData.totalSoju === 0) {
-        el.hudBrakeHint.classList.remove('hidden');
+
+      const canStop = state.bac <= 0.12;
+      showWhisper(
+        canStop
+          ? '사이렌이 멈췄다... 저 희미한 불빛, 도착지가 아니라 사람이다! 지금 브레이크를 밟아라!'
+          : '사이렌이 멈췄다... 저기 희미한 불빛이 보인다. 드디어 도착했어... 잠깐, 눈이 흐려서...!',
+        8.0
+      );
+      el.climaxBrakeBar.style.width = '0%';
+      if (canStop) {
+        el.hudBrakeTitle.textContent = `⚠️ 저 불빛은 사람이다! (BAC ${state.bac.toFixed(2)}% · 제동 가능) 브레이크를 끝까지 밟아라!`;
+        el.hudBrakeTitle.className = 'text-[11px] font-black text-sky-200 mb-1.5';
+        el.climaxBrakeBar.className = 'h-full bg-sky-400';
+      } else {
+        el.hudBrakeTitle.textContent = `🚨 만취 상태 (BAC ${state.bac.toFixed(2)}% > 0.12%) — 시야가 흐리고 브레이크가 밀린다!`;
+        el.hudBrakeTitle.className = 'text-[11px] font-black text-rose-300 mb-1.5';
+        el.climaxBrakeBar.className = 'h-full bg-rose-500';
       }
+      el.hudBrakeHint.classList.remove('hidden');
     }
 
     function completeChapter() {
@@ -1310,15 +1454,14 @@
         persistSave();
         startVN('ch1_post', openHub);
       } else if (ch === 'ch2') {
-        unlockFile('e3');
+        unlockFile('e3'); unlockFile('e4');
         saveData.unlocked.ch3 = true;
         persistSave();
         startVN('ch2_post', openHub);
-      } else if (ch === 'ch3') {
-        unlockFile('e4');
-        saveData.unlocked.ch4 = true;
+      } else if (ch === 'ch4') {
+        unlockFile('e5');
         persistSave();
-        startVN('ch3_post', openHub);
+        startVN('ch4_post', () => triggerEnding('true_end'));
       }
     }
 
@@ -1458,59 +1601,126 @@
         el.qtePanicPct.textContent = `${Math.floor(state.qte.panic)}%`;
         el.qtePanicBar.style.width = `${state.qte.panic}%`;
         if (state.qte.beamActive) {
-          el.qteBeamBox.className = 'rounded-lg py-2 px-3 mb-3 text-xs font-black border bg-red-950/85 border-red-500 text-red-300 animate-pulse';
-          el.qteBeamBox.textContent = '🚨 순찰차 불빛 스치는 중 — 움직이지 마세요!';
+          el.qteBeamBox.className = 'rounded-lg py-2 px-3 mb-3 text-xs font-black border transition-colors bg-red-950/85 border-red-500 text-red-200 animate-pulse';
+          el.qteBeamBox.textContent = '🚨 경고 불빛 비치는 중 — 절대 움직이지 마세요!';
         } else {
-          el.qteBeamBox.className = 'rounded-lg py-2 px-3 mb-3 text-xs font-black border bg-emerald-950/60 border-emerald-500/40 text-emerald-300';
+          el.qteBeamBox.className = 'rounded-lg py-2 px-3 mb-3 text-xs font-black border transition-colors bg-emerald-950/60 border-emerald-500/40 text-emerald-300';
           el.qteBeamBox.textContent = '어둠 속 — 지금 연타하세요!';
         }
         return;
       }
       if (state.mode !== 'PLAY') return;
+      if (state.ch === 'ch4') { updateSideScroll(dt); return; }
 
-      // === CH4 PHASE 2: 희미한 불빛 착각 클라이맥스 ===
-      if (state.ch === 'ch4' && state.climaxActive) {
-        state.roadOffset = (state.roadOffset + dt * 210) % 80;
+      // === CH 3 PHASE 2: 희미한 불빛 착각 클라이맥스 (BAC <= 0.12% 제동 시 히든 엔딩 / 만취·충돌 시 Ch4 돌입) ===
+      if (state.ch === 'ch3' && state.climaxActive) {
+        const braking = state.keys.brake;
+        const canStop = state.bac <= 0.12;
+
+        // 알코올 도수가 높을수록 불빛이 사람으로 드러나기 전까지 시야가 흐리게 유지됨
+        const climaxBlur = !canStop || state.sojuCount > 0
+          ? Math.max(0, Math.min(4.8, state.sojuCount * 0.8 + Math.max(0, state.bac - 0.10) * 8.0) * (1 - state.climaxProgress * 0.65))
+          : 0;
+        canvas.style.filter = climaxBlur > 0.1 ? `blur(${climaxBlur.toFixed(1)}px)` : 'none';
+
+        if (canStop) {
+          state.speed = braking ? Math.max(4, state.speed - dt * 62) : Math.min(68, state.speed + dt * 30);
+        } else {
+          // 만취 상태에서는 브레이크를 밟아도 제동 거리가 밀려 멈추지 못함
+          state.speed = braking ? Math.max(36, state.speed - dt * 24) : Math.min(72, state.speed + dt * 32);
+        }
+        state.roadOffset = (state.roadOffset + dt * (braking && canStop ? 65 : 210)) % 80;
         // 플레이어 차량을 중앙의 희미한 불빛으로 서서히 유도
         state.player.x += (W / 2 - state.player.x) * Math.min(1, dt * 3.0);
 
-        // 히든 엔딩 브레이크 체크 (소주 0병일 때만)
-        if (saveData.totalSoju === 0 && state.keys.brake) {
-          state.climaxBrakeHold = Math.min(1, state.climaxBrakeHold + dt * 0.85);
+        if (braking) {
+          if (canStop) {
+            state.climaxBrakeHold = Math.min(1, state.climaxBrakeHold + dt * 0.75);
+            state.climaxProgress += dt * 0.03;
+          } else {
+            state.climaxBrakeHold = Math.min(0.58, state.climaxBrakeHold + dt * 0.35);
+            state.climaxProgress += dt * 0.135;
+          }
+          if (state.brakeSoundCd <= 0) {
+            audio.tone(canStop ? 1100 : 760, 'sawtooth', 0.16, 0.08, canStop ? 650 : 420);
+            state.brakeSoundCd = 0.25;
+          }
           el.climaxBrakeBar.style.width = `${state.climaxBrakeHold * 100}%`;
-          if (state.climaxBrakeHold >= 1) {
+          if (canStop && state.climaxBrakeHold >= 1) {
+            el.hudBrakeHint.classList.add('hidden');
+            canvas.style.filter = 'none';
             audio.screechAndCrash();
-            saveData.cleared.ch4 = true; unlockFile('e5'); persistSave();
+            saveData.cleared.ch3 = true; unlockFile('e5'); persistSave();
             triggerEnding('hidden_end');
             return;
           }
         } else {
-          state.climaxProgress += dt * 0.145; // 약 7초간 서서히 다가감
+          state.climaxBrakeHold = Math.max(0, state.climaxBrakeHold - dt * 0.25);
+          el.climaxBrakeBar.style.width = `${state.climaxBrakeHold * 100}%`;
+          state.climaxProgress += dt * 0.145;
         }
+        if (state.brakeSoundCd > 0) state.brakeSoundCd -= dt;
+
+        el.hudSubRight.textContent = braking
+          ? (canStop ? `🛑 긴급 제동 ${Math.round(state.speed)} km/h` : `⚠️ 제동 밀림 ${Math.round(state.speed)} km/h`)
+          : `시속 ${Math.round(state.speed)} km/h`;
 
         if (state.climaxProgress >= 1 && !state.climaxTwistDone) {
           state.climaxTwistDone = true;
+          el.hudBrakeHint.classList.add('hidden');
           canvas.style.filter = 'none';
           state.flashColor = '#ffffff';
           state.flashAlpha = 1.0;
           state.shakeTimer = 0.55;
           state.shakePower = 18;
           audio.screechAndCrash();
-          saveData.cleared.ch4 = true;
-          unlockFile('e5');
+          saveData.cleared.ch3 = true;
+          saveData.unlocked.ch4 = true;
           persistSave();
           setTimeout(() => {
-            startVN('ch4_twist', () => triggerEnding('true_end'));
+            startVN('ch3_twist', () => startVN('ch4_pre', () => startSideScroll()));
           }, 850);
         }
         return;
       }
 
-      // === 일반 주행 ===
-      state.chTimer += dt;
-      state.roadOffset = (state.roadOffset + dt * 370) % 80;
+      // === 일반 주행 + 실제 브레이크 감속/과감속 위험 시스템 ===
+      if (state.brakeSoundCd > 0) state.brakeSoundCd -= dt;
+      if (state.keys.brake) {
+        state.speed = Math.max(14, state.speed - dt * 56);
+        if (state.brakeSoundCd <= 0 && state.speed > 20) {
+          audio.tone(920, 'sawtooth', 0.12, 0.05, 580);
+          state.brakeSoundCd = 0.35;
+        }
+        if (state.speed < 44) {
+          const dangerRate = state.ch === 'ch3' ? 34 : 25;
+          state.stallDanger = Math.min(100, state.stallDanger + dt * dangerRate);
+        }
+      } else {
+        state.speed = Math.min(74, state.speed + dt * 48);
+        state.stallDanger = Math.max(0, state.stallDanger - dt * 20);
+      }
+
+      if (state.stallDanger >= 100) {
+        audio.siren();
+        audio.thud();
+        triggerEnding('bad_end');
+        return;
+      }
+
+      const speedRatio = Math.max(0.24, state.speed / 74);
+      state.chTimer += dt * (0.3 + 0.7 * speedRatio);
+      state.roadOffset = (state.roadOffset + dt * 370 * speedRatio) % 80;
 
       const prog = Math.min(1, state.chTimer / state.chDuration);
+
+      // Ch2, Ch3 (1스테이지 제외) — 주행 50% 지점에서 중간 인터랙티브 이벤트 발동!
+      if (state.ch !== 'ch1' && !state.midEventTriggered && prog >= 0.5) {
+        state.midEventTriggered = true;
+        startMidStageEvent(state.ch);
+        return;
+      }
+
       const wList = WHISPERS[state.ch];
       const step = Math.min(wList.length - 1, Math.floor(prog * wList.length));
       if (step !== state.whisperStep) {
@@ -1527,11 +1737,11 @@
       if (state.ptsdFlashTimer > 0) state.ptsdFlashTimer = Math.max(0, state.ptsdFlashTimer - dt);
       if (state.player.invuln > 0) state.player.invuln = Math.max(0, state.player.invuln - dt);
 
-      // 조향
+      // 조향 (브레이크를 밟으면 관성이 줄어 정밀 회피가 쉬워짐)
       const p = state.player;
-      const maxSp = 355;
+      const maxSp = state.keys.brake ? 390 : 355;
       const dir = (state.keys.right ? 1 : 0) - (state.keys.left ? 1 : 0);
-      const inertia = state.hydroplaneTimer > 0 ? 2.4 : state.drunk > 0.3 ? 6.5 : 13.5;
+      const inertia = state.hydroplaneTimer > 0 ? 2.4 : state.keys.brake ? 15.0 : state.drunk > 0.3 ? 6.5 : 13.5;
 
       if (state.pointerDown && p.targetX !== null) {
         const diff = p.targetX - p.x;
@@ -1539,27 +1749,26 @@
       } else {
         p.vx += (dir * maxSp - p.vx) * Math.min(1, dt * inertia);
       }
-      const sway = state.drunk > 0 && state.clearVisionTimer <= 0 ? Math.sin(state.time * 2.3) * state.drunk * 54 : 0;
+      const sway = state.drunk > 0 && state.clearVisionTimer <= 0 ? Math.sin(state.time * 2.3) * state.drunk * 54 * speedRatio : 0;
       p.x += (p.vx + sway) * dt;
       p.x = Math.max(76, Math.min(W - 76, p.x));
 
-      // 블러 (기억 해상도)
+      // 블러 (전 챕터 공통: 소주 섭취량 및 혈중알코올농도에 비례해 시야 흐림 강화)
       let blur = 0;
       if (state.clearVisionTimer <= 0) {
-        if (state.ch === 'ch1') blur = Math.min(4.6, 2.2 + state.drunk * 1.4);
-        else if (state.ch === 'ch2') blur = 1.1;
-        else if (state.ch === 'ch3') blur = 0.6;
-        else if (state.ch === 'ch4') blur = 0.3;
+        const baseBlur = state.ch === 'ch1' ? 1.8 : state.ch === 'ch2' ? 0.7 : 0.2;
+        const sojuBlur = state.sojuCount * 0.95 + Math.max(0, state.bac - 0.08) * 6.5;
+        blur = Math.min(6.2, baseBlur + sojuBlur);
       }
       canvas.style.filter = blur > 0.1 ? `blur(${blur.toFixed(1)}px)` : 'none';
 
-      // 스폰
-      state.spawnTimer -= dt;
+      // 스폰 (감속 시 전방 스폰 템포도 느려져 피하기 쉬워짐)
+      state.spawnTimer -= dt * speedRatio;
       if (state.spawnTimer <= 0) {
         spawnObstacle();
         state.spawnTimer = Math.max(0.35, 0.78 - prog * 0.22);
       }
-      state.itemTimer -= dt;
+      state.itemTimer -= dt * speedRatio;
       if (state.itemTimer <= 0) {
         spawnItem();
         state.itemTimer = 4.2 + Math.random() * 2.0;
@@ -1589,16 +1798,17 @@
         }
       }
       for (let i = state.floatingWhispers.length - 1; i >= 0; i--) {
-        state.floatingWhispers[i].y += state.floatingWhispers[i].sp * dt;
+        state.floatingWhispers[i].y += state.floatingWhispers[i].sp * speedRatio * dt;
         if (state.floatingWhispers[i].y > H + 40) state.floatingWhispers.splice(i, 1);
       }
 
-      // 장애물 충돌
+      // 장애물 이동 및 충돌 (감속 시 전방 장애물은 느려지지만 후방 추격차는 더 빨리 따라붙음!)
       for (let i = state.obstacles.length - 1; i >= 0; i--) {
         const o = state.obstacles[i];
-        o.y += o.sp * dt;
+        const moveScale = o.sp > 0 ? speedRatio : (1.35 - 0.35 * speedRatio);
+        o.y += o.sp * moveScale * dt;
         if (o.vx) {
-          o.x += o.vx * dt;
+          o.x += o.vx * (o.sp > 0 ? speedRatio : 1) * dt;
           if (o.kind === 'police_car' && (o.x < 88 || o.x > W - 88)) o.vx *= -1;
         }
         if (o.y > H + 120 || o.y < -140) { state.obstacles.splice(i, 1); continue; }
@@ -1618,17 +1828,22 @@
       // 아이템
       for (let i = state.items.length - 1; i >= 0; i--) {
         const it = state.items[i];
-        it.y += it.sp * dt;
+        it.y += it.sp * speedRatio * dt;
         if (it.y > H + 50) { state.items.splice(i, 1); continue; }
         if (Math.hypot(it.x - p.x, it.y - p.y) < 38) {
           if (it.kind === 'soju') {
             state.sojuCount++; saveData.totalSoju++; persistSave();
-            state.bac = Math.min(0.32, state.bac + 0.03);
-            state.drunk = Math.min(1.4, state.drunk + 0.32);
+            state.bac = Math.min(0.35, +(state.bac + 0.04).toFixed(2));
+            state.drunk = Math.min(1.5, state.drunk + 0.34);
+            state.clearVisionTimer = 0;
             audio.glassClink();
+            showWhisper(`🍶 소주를 들이켰다... 시야가 더 흐려진다 (BAC ${state.bac.toFixed(2)}%)`, 2.4);
           } else {
-            state.clearVisionTimer = 2.6;
+            state.clearVisionTimer = 2.8;
+            state.bac = Math.max(0.04, +(state.bac - 0.03).toFixed(2));
+            state.drunk = Math.max(0.05, state.drunk - 0.22);
             audio.windRush();
+            showWhisper(`🍃 찬바람에 취기가 조금 깼다 (BAC ${state.bac.toFixed(2)}%)`, 2.2);
           }
           state.items.splice(i, 1);
         }
@@ -1638,42 +1853,167 @@
       el.hudBar.style.width = `${prog * 100}%`;
       el.hudHp.textContent = `차체/정신: ${'♥'.repeat(Math.max(0, state.hp))}${'♡'.repeat(Math.max(0, state.maxHp - state.hp))}`;
       el.hudSubLeft.textContent = `🍶 BAC ${state.bac.toFixed(2)}% (소주 ${state.sojuCount})`;
-      el.hudSubRight.textContent = state.clearVisionTimer > 0 ? '🍃 시야 선명!' : '시속 74 km/h';
+      el.hudSubLeft.className = state.bac <= 0.12
+        ? 'bg-black/75 px-2 py-0.5 rounded-md border border-sky-400/40 text-sky-300'
+        : 'bg-black/75 px-2 py-0.5 rounded-md border border-rose-500/40 text-rose-300';
+      el.hudSubRight.textContent = state.keys.brake
+        ? `🛑 감속 중 ${Math.round(state.speed)} km/h`
+        : state.hydroplaneTimer > 0
+          ? '💧 수막현상 미끄러짐!'
+          : `시속 ${Math.round(state.speed)} km/h`;
+
+      if (state.stallDanger > 2) {
+        el.hudStallWrap.classList.remove('hidden');
+        el.hudStallPct.textContent = `${Math.floor(state.stallDanger)}%`;
+        el.hudStallBar.style.width = `${state.stallDanger}%`;
+      } else {
+        el.hudStallWrap.classList.add('hidden');
+      }
 
       const titles = {
         ch1: ['CH 1 · 덕송리 구간 만취 주행', '기억 해상도 25%'],
-        ch2: ['CH 2 · 깨진 헤드라이트와 12m 숲속', '기억 해상도 55%'],
-        ch3: ['CH 3 · 새벽 안개와 망각의 악몽', '기억 해상도 80%'],
-        ch4: ['CH 4 · 06:30 경찰 단속 & 희미한 불빛', '기억 해상도 100%']
+        ch2: ['CH 2 · 깨진 헤드라이트 & 논두렁 악몽', '기억 해상도 60%'],
+        ch3: ['CH 3 · 06:30 경찰 단속 & 희미한 불빛', '기억 해상도 85%']
       };
       el.hudChTitle.textContent = titles[state.ch][0];
       el.hudClarity.textContent = titles[state.ch][1];
       el.hudMainMetric.textContent = `주행: ${(prog * 3.0).toFixed(1)} / 3.0 km`;
 
       if (state.chTimer >= state.chDuration) {
-        if (state.ch === 'ch2') startCh2BushQte();
-        else if (state.ch === 'ch4') startCh4FaintLightClimax();
+        if (state.ch === 'ch3') startFaintLightClimax();
         else completeChapter();
       }
     }
 
+    // === CH 4 (2D 횡스크롤 12m 논두렁 시신 유기 잠입 업데이트) ===
+    function updateSideScroll(dt) {
+      const s = state.side;
+      if (state.whisperTimer > 0) {
+        state.whisperTimer -= dt;
+        if (state.whisperTimer <= 0) el.hudWhisper.style.opacity = '0';
+      }
+
+      // 터치 드래그/클릭 보정 (화면 우측 절반 터치 시 전진, 좌측 1/4 후진)
+      let moveDir = (state.keys.right ? 1 : 0) - (state.keys.left ? 1 : 0);
+      if (state.pointerDown && state.player.targetX !== null && !state.keys.brake) {
+        if (state.player.targetX > W * 0.55) moveDir = 1;
+        else if (state.player.targetX < W * 0.25) moveDir = -1;
+      }
+
+      s.crouching = state.keys.brake;
+      const inMud = s.mudZones.some(m => Math.abs(s.dist - m) < 0.75);
+
+      if (!s.crouching && moveDir !== 0) {
+        const moveSp = (moveDir > 0 ? (inMud ? 0.68 : 1.08) : 0.85);
+        s.dist = Math.max(0, Math.min(s.maxDist, s.dist + moveDir * moveSp * dt));
+        s.walkAnim += dt * (inMud ? 4.2 : 6.2);
+        s.stepCd -= dt;
+        if (s.stepCd <= 0) {
+          audio.mudStep();
+          s.stepCd = inMud ? 0.52 : 0.38;
+        }
+      }
+
+      // 국도 위 지나가는 차량 / 순찰차 전조등 사이클
+      s.lightTimer -= dt;
+      if (s.lightPhase === 'idle' && s.lightTimer <= 0) {
+        s.lightPhase = 'warn';
+        s.lightTimer = 1.45;
+        s.lightType = (s.dist > 4.5 && Math.random() < 0.55) ? 'police' : 'car';
+        s.lightDir = Math.random() < 0.5 ? -1 : 1;
+        s.sweepX = s.lightDir < 0 ? W + 160 : -160;
+        if (s.lightType === 'police') audio.siren();
+        else audio.carPass();
+        showWhisper(
+          s.lightType === 'police'
+            ? '🚨 순찰차 경광등 접근! 지금 ↓(S) 로 풀숲에 엎드려 숨어라!'
+            : '🚗 국도 위로 차량 전조등 접근! ↓(S) 로 몸을 낮춰라!',
+          2.2
+        );
+      } else if (s.lightPhase === 'warn' && s.lightTimer <= 0) {
+        s.lightPhase = 'sweep';
+        s.lightTimer = 2.15;
+      } else if (s.lightPhase === 'sweep') {
+        s.sweepX += s.lightDir * 390 * dt;
+        // 플레이어 화면 기준 위치(x = 155)에 전조등 빔이 겹치는지 판정
+        const inBeam = Math.abs(s.sweepX - 155) < 125;
+        if (inBeam && !s.crouching) {
+          const rate = s.lightType === 'police' ? 92 : 70;
+          s.suspicion = Math.min(100, s.suspicion + dt * rate);
+          state.shakeTimer = 0.12; state.shakePower = 6;
+          if (Math.random() < 0.2) audio.heartbeat();
+        } else if (inBeam && s.crouching) {
+          s.suspicion = Math.max(0, s.suspicion - dt * 10);
+        }
+        if (s.lightTimer <= 0 || s.sweepX < -240 || s.sweepX > W + 240) {
+          s.lightPhase = 'idle';
+          s.lightTimer = 2.2 + Math.random() * 1.9;
+        }
+      } else {
+        s.suspicion = Math.max(0, s.suspicion - dt * 14);
+      }
+
+      // 발각 100% -> 배드엔딩
+      if (s.suspicion >= 100) {
+        audio.siren();
+        audio.thud();
+        triggerEnding('bad_end');
+        return;
+      }
+
+      // HUD 갱신
+      const prog = s.dist / s.maxDist;
+      el.hudChTitle.textContent = 'CH 4 · 12m 논두렁 유기 (2D 횡스크롤)';
+      el.hudMainMetric.textContent = `논두렁 거리: ${s.dist.toFixed(1)} / 12.0 m`;
+      el.hudClarity.textContent = '기억 해상도 100%';
+      el.hudHp.textContent = s.crouching ? '🌿 풀숲 은신 중' : (inMud ? '🥾 진흙 늪 감속' : '🚶 은밀 이동 중');
+      el.hudBar.style.width = `${prog * 100}%`;
+      el.hudSubLeft.textContent = `👁️ 발각 위험: ${Math.floor(s.suspicion)}%`;
+      el.hudSubRight.textContent = s.lightPhase === 'sweep'
+        ? (s.lightType === 'police' ? '🚨 순찰등 수색 중!' : '💡 전조등 통과 중!')
+        : s.lightPhase === 'warn'
+          ? '⚠️ 차량 접근 중!'
+          : '어둠 속 · 이동 가능';
+
+      if (s.suspicion > 3) {
+        el.hudStallWrap.classList.remove('hidden');
+        el.hudStallPct.textContent = `${Math.floor(s.suspicion)}%`;
+        el.hudStallBar.style.width = `${s.suspicion}%`;
+      } else {
+        el.hudStallWrap.classList.add('hidden');
+      }
+
+      // 12m 깊은 논두렁 풀숲 도달 -> 진엔딩 시퀀스!
+      if (s.dist >= s.maxDist) {
+        audio.mudStep();
+        completeChapter();
+      }
+    }
+
     /*************************************************************************
-     * 10. RENDERING ENGINE (Canvas 2D — 진엔딩 희비교차 스플릿 스크린 포함)
+     * 10. RENDER LOOP
      *************************************************************************/
     function render() {
       ctx.save();
       if (state.shakeTimer > 0) {
-        ctx.translate((Math.random() - 0.5) * state.shakePower, (Math.random() - 0.5) * state.shakePower);
+        const sx = (Math.random() - 0.5) * state.shakePower;
+        const sy = (Math.random() - 0.5) * state.shakePower;
+        ctx.translate(sx, sy);
       }
 
       if (state.mode === 'TITLE' || state.mode === 'HUB') drawTitleScene();
       else if (state.mode === 'VN') drawVnScene();
-      else if (state.mode === 'PLAY' || state.mode === 'QTE' || state.mode === 'PAUSE') drawDrivingScene();
+      else if (state.mode === 'PLAY' || state.mode === 'QTE' || state.mode === 'PAUSE') {
+        if (state.ch === 'ch4') drawSideScrollScene();
+        else drawDrivingScene();
+      }
       else if (state.mode === 'ENDING') drawEndingScene();
 
       if (state.flashAlpha > 0) {
-        ctx.fillStyle = state.flashColor; ctx.globalAlpha = state.flashAlpha;
-        ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+        ctx.fillStyle = state.flashColor;
+        ctx.globalAlpha = state.flashAlpha;
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalAlpha = 1;
       }
       ctx.restore();
     }
@@ -1728,19 +2068,38 @@
     }
 
     function drawDrivingScene() {
-      // 배경 & 도로
+      // 배경 & 도로 아스팔트
       ctx.fillStyle = '#050b07'; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#12161f'; ctx.fillRect(58, 0, W - 116, H);
-      ctx.strokeStyle = 'rgba(245,166,35,0.52)';
-      ctx.lineWidth = 4; ctx.setLineDash([34, 46]); ctx.lineDashOffset = -state.roadOffset;
-      ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
+      ctx.fillStyle = '#141923';
+      ctx.fillRect(56, 0, W - 112, H);
+      // 도로 가장자리 실선 및 중앙 황색 점선
+      ctx.strokeStyle = 'rgba(226,232,240,0.28)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(64, 0); ctx.lineTo(64, H);
+      ctx.moveTo(W - 64, 0); ctx.lineTo(W - 64, H);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(245,166,35,0.62)';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([28, 32]);
+      ctx.lineDashOffset = -state.roadOffset * 1.4;
+      ctx.beginPath();
+      ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H);
+      ctx.stroke();
       ctx.setLineDash([]);
 
-      // 양옆 수풀
+      // 양옆 논두렁(진흙 둑) 및 수풀
       ctx.fillStyle = '#071b10';
       for (let y = -40; y < H + 60; y += 48) {
         const oy = (y + state.roadOffset * 1.4) % (H + 96) - 48;
-        ctx.beginPath(); ctx.arc(28, oy, 38, 0, Math.PI * 2); ctx.arc(W - 28, oy + 20, 38, 0, Math.PI * 2); ctx.fill();
+        if (state.ch === 'ch2' || state.ch === 'ch3') {
+          ctx.fillStyle = '#1c1917';
+          ctx.fillRect(0, oy - 24, 56, 48);
+          ctx.fillRect(W - 56, oy - 24, 56, 48);
+          ctx.fillStyle = '#0a2617';
+        }
+        ctx.beginPath(); ctx.arc(24, oy, 32, 0, Math.PI * 2); ctx.arc(W - 24, oy + 20, 32, 0, Math.PI * 2); ctx.fill();
       }
 
       // 헤드라이트 원뿔 (Ch2~Ch4 우측 파손/깜박임)
@@ -1753,8 +2112,8 @@
         drawHeadlightCone(p.x + 14, p.y - 34, 70, 220, flick);
       }
 
-      // Ch4 Phase 2: 희미한 불빛 -> 사람으로 드러나는 반전 연출!
-      if (state.ch === 'ch4' && state.climaxActive) {
+      // Ch3 Phase 2: 희미한 불빛 -> 사람으로 드러나는 반전 연출!
+      if (state.ch === 'ch3' && state.climaxActive) {
         const prog = state.climaxProgress;
         const targetY = 120 + prog * (p.y - 165);
         const glowR = 26 + prog * 65;
@@ -1789,14 +2148,14 @@
         ctx.fillStyle = 'rgba(217,38,56,0.78)';
         ctx.beginPath(); ctx.arc(bw.side === 'left' ? 54 : W - 54, bw.y, 12 + Math.sin(state.time * 24) * 4, 0, Math.PI * 2); ctx.fill();
       }
-      // Ch4 후방 추격 경찰차 경고 표시
+      // Ch4 후방 추격 경찰차 경고 표시 (하단 UI 분리로 완전한 시야 확보)
       for (const pw of state.pursuitWarnings) {
         const blink = Math.floor(state.time * 16) % 2 === 0;
-        ctx.fillStyle = blink ? 'rgba(239,68,68,0.85)' : 'rgba(59,130,246,0.85)';
+        ctx.fillStyle = blink ? 'rgba(239,68,68,0.92)' : 'rgba(59,130,246,0.92)';
         ctx.beginPath();
-        ctx.moveTo(pw.x, H - 56); ctx.lineTo(pw.x - 16, H - 30); ctx.lineTo(pw.x + 16, H - 30); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('🚨 추격', pw.x, H - 62);
+        ctx.moveTo(pw.x, H - 48); ctx.lineTo(pw.x - 16, H - 20); ctx.lineTo(pw.x + 16, H - 20); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('🚨 추격', pw.x, H - 56);
       }
       ctx.fillStyle = 'rgba(226,232,240,0.22)'; ctx.font = 'bold 16px "Gowun Batang", serif'; ctx.textAlign = 'center';
       for (const fw of state.floatingWhispers) ctx.fillText(fw.text, fw.x, fw.y);
@@ -1824,18 +2183,33 @@
         ctx.fillRect(0, 0, W, H);
       }
 
-      // Ch3 & Ch4 짙은 안개 + 졸음 눈꺼풀
-      if (state.ch === 'ch3' || state.ch === 'ch4') {
-        const fogH = state.ch === 'ch4' && state.climaxActive ? H * (0.45 - state.climaxProgress * 0.35) : H * 0.58;
-        const fg = ctx.createLinearGradient(0, 0, 0, Math.max(40, fogH));
-        fg.addColorStop(0, 'rgba(15,23,42,0.92)'); fg.addColorStop(1, 'rgba(15,23,42,0)');
-        ctx.fillStyle = fg; ctx.fillRect(0, 0, W, Math.max(40, fogH));
+      // Ch2 & Ch3 짙은 안개 + 졸음 눈꺼풀
+      if (state.ch === 'ch2' || state.ch === 'ch3') {
+        const fogH = state.ch === 'ch3' && state.climaxActive ? H * (0.45 - state.climaxProgress * 0.35) : H * 0.56;
+        const fg = ctx.createLinearGradient(0, 0, 0, fogH);
+        fg.addColorStop(0, 'rgba(148,163,184,0.65)');
+        fg.addColorStop(0.6, 'rgba(100,116,139,0.25)');
+        fg.addColorStop(1, 'rgba(100,116,139,0)');
+        ctx.fillStyle = fg;
+        ctx.fillRect(0, 0, W, fogH);
+
+        if (state.ch === 'ch2') {
+          const lid = Math.max(0, Math.sin(state.time * 0.9)) * 66;
+          ctx.fillStyle = 'rgba(0,0,0,0.88)';
+          ctx.fillRect(0, 0, W, lid);
+          ctx.fillRect(0, H - lid, W, lid);
+        }
       }
-      if (state.ch === 'ch3') {
-        const lid = Math.max(0, Math.sin(state.time * 1.1) * 55);
-        ctx.fillStyle = 'rgba(0,0,0,0.85)';
-        ctx.fillRect(0, 0, W, lid);
-        ctx.fillRect(0, H - lid, W, lid);
+
+      // 브레이크 과감속 시 후방에서 추격/사이렌 빛이 올라오는 시각 경고
+      if (state.stallDanger > 4) {
+        const ratio = state.stallDanger / 100;
+        const blinkRed = Math.floor(state.time * 12) % 2 === 0;
+        const sg = ctx.createLinearGradient(0, H, 0, H - 220 * ratio - 40);
+        sg.addColorStop(0, blinkRed ? `rgba(239,68,68,${0.18 + ratio * 0.45})` : `rgba(59,130,246,${0.18 + ratio * 0.45})`);
+        sg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = sg;
+        ctx.fillRect(0, H - 260, W, 260);
       }
 
       // 앞유리 균열 + 빗줄기 + 와이퍼
@@ -1854,155 +2228,237 @@
       ctx.restore();
     }
 
-    function drawEndingScene() {
-      const beat = state.ending.meta.beats[state.ending.beatIdx];
-      const sc = beat.scene;
+    // === CH 4: 2D 횡스크롤 시점 (도로 옆 12m 논두렁·풀숲 시신 유기 잠입 렌더링) ===
+    function drawSideScrollScene() {
+      const s = state.side;
+      const pxPerM = 115;
+      const playerScreenX = 155;
+      const camX = s.dist * pxPerM - playerScreenX;
+      const groundY = 535;
+      const roadY = 330;
 
-      if (sc === 'ep_dawn' || sc === 'ep_bad') {
-        ctx.fillStyle = '#0c1118'; ctx.fillRect(0, 0, W, H);
-        // 사이렌 불빛
-        const sColor = Math.floor(state.time * 6) % 2 === 0 ? 'rgba(239,68,68,0.26)' : 'rgba(59,130,246,0.26)';
-        ctx.fillStyle = sColor; ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = '#061a0e';
-        for (let i = 0; i < 12; i++) { ctx.beginPath(); ctx.arc(i * 48, 360 + Math.sin(i) * 20, 56, 0, Math.PI * 2); ctx.fill(); }
-        drawRain('rgba(186,230,253,0.32)');
-      } else if (sc === 'ep_court') {
-        // 흑백 법정 + 법봉 애니메이션
-        ctx.fillStyle = '#111318'; ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = '#1e222b'; ctx.fillRect(70, 260, W - 140, 240);
-        ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 2; ctx.strokeRect(70, 260, W - 140, 240);
-        // 기울어진 저울
-        ctx.save(); ctx.translate(W / 2, 185); ctx.rotate(0.24);
-        ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(-80, 0); ctx.lineTo(80, 0); ctx.stroke();
-        ctx.restore();
-        // 법봉
-        ctx.save(); ctx.translate(W / 2 + 20, 340);
-        ctx.rotate(-0.4 + Math.sin(state.time * 8) * 0.25);
-        ctx.fillStyle = '#d4d4d8'; ctx.fillRect(-10, -55, 16, 65);
-        ctx.fillStyle = '#a1a1aa'; ctx.fillRect(-30, -68, 56, 22);
-        ctx.restore();
-      } else if (sc === 'ep_split' || sc === 'ep_swallow') {
-        // === 희비의 교차: 50/50 스플릿 스크린 (Beat 4에서는 우측이 좌측을 집어삼킴) ===
-        const splitX = sc === 'ep_swallow' ? Math.max(36, W / 2 - state.ending.swallowProgress * (W / 2 - 36)) : W / 2;
+      // 1. 어두운 새벽 정선 하늘 & 산능선
+      const sky = ctx.createLinearGradient(0, 0, 0, roadY);
+      sky.addColorStop(0, '#04070d');
+      sky.addColorStop(1, '#111b29');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, roadY);
 
-        // [좌측] 피해자 가족의 시간 (어둡고 차가운 빗속)
+      // 원경 정선 산맥 (패럴랙스)
+      ctx.fillStyle = '#09101a';
+      ctx.beginPath();
+      ctx.moveTo(0, roadY);
+      for (let x = 0; x <= W + 40; x += 40) {
+        const h = 55 + Math.sin((x + camX * 0.18) * 0.009) * 32 + Math.cos((x + camX * 0.18) * 0.022) * 16;
+        ctx.lineTo(x, roadY - h);
+      }
+      ctx.lineTo(W, roadY);
+      ctx.closePath();
+      ctx.fill();
+
+      // 전신주 실루엣
+      ctx.strokeStyle = 'rgba(30,41,59,0.75)';
+      ctx.lineWidth = 4;
+      for (let m = 0; m <= 14; m += 4) {
+        const px = m * pxPerM - camX * 0.65;
+        if (px > -40 && px < W + 40) {
+          ctx.beginPath(); ctx.moveTo(px, roadY); ctx.lineTo(px, roadY - 125); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(px - 18, roadY - 110); ctx.lineTo(px + 18, roadY - 110); ctx.stroke();
+        }
+      }
+
+      // 2. 위쪽 42번 국도 둑방 & 가드레일
+      ctx.fillStyle = '#1b202b';
+      ctx.fillRect(0, roadY - 16, W, 38);
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(0, roadY + 8, W, 6); // 가드레일 레일
+      for (let gx = -(camX % 64); gx < W; gx += 64) {
+        ctx.fillRect(gx, roadY + 6, 5, 18);
+      }
+
+      // 3. 도로 아래 경사면 & 질척한 논두렁 지면
+      const slope = ctx.createLinearGradient(0, roadY + 22, 0, H);
+      slope.addColorStop(0, '#0c1a12');
+      slope.addColorStop(0.55, '#131f16');
+      slope.addColorStop(1, '#1c1917');
+      ctx.fillStyle = slope;
+      ctx.fillRect(0, roadY + 22, W, H - roadY);
+
+      // 0m 지점: 비상등이 깜박이는 파손된 쏘나타 옆모습
+      const carX = -55 - camX;
+      if (carX > -220 && carX < W + 120) {
         ctx.save();
-        ctx.beginPath(); ctx.rect(0, 0, splitX, H); ctx.clip();
-        ctx.fillStyle = '#0b111b'; ctx.fillRect(0, 0, splitX, H);
-        // 검은 액자(영정 실루엣)
-        ctx.fillStyle = '#18212f'; ctx.fillRect(splitX / 2 - 46, 210, 92, 120);
-        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 4; ctx.strokeRect(splitX / 2 - 46, 210, 92, 120);
-        // 검은 리본
-        ctx.strokeStyle = '#000'; ctx.lineWidth = 8;
-        ctx.beginPath(); ctx.moveTo(splitX / 2 - 46, 245); ctx.lineTo(splitX / 2 - 12, 210); ctx.stroke();
-        // 떨어지는 흰 국화 꽃잎
-        ctx.fillStyle = 'rgba(248,250,252,0.85)';
-        for (const p of state.ending.petals) {
-          ctx.beginPath(); ctx.ellipse(p.x, p.y, p.sz, p.sz * 0.5, 0.5, 0, Math.PI * 2); ctx.fill();
-        }
-        drawRain('rgba(148,163,184,0.28)');
-        ctx.restore();
-
-        // [우측] 킬러조의 무대 (눈부신 황금/마젠타 TV 스튜디오)
-        ctx.save();
-        ctx.beginPath(); ctx.rect(splitX, 0, W - splitX, H); ctx.clip();
-        const sg = ctx.createLinearGradient(splitX, 0, W, H);
-        sg.addColorStop(0, '#581c87'); sg.addColorStop(0.5, '#be185d'); sg.addColorStop(1, '#1e1b4b');
-        ctx.fillStyle = sg; ctx.fillRect(splitX, 0, W - splitX, H);
-
-        // 스포트라이트 빔
-        const cx = splitX + (W - splitX) / 2;
-        ctx.fillStyle = 'rgba(254,240,138,0.28)';
-        ctx.beginPath(); ctx.moveTo(cx - 40, 0); ctx.lineTo(splitX, H); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
-
-        // ON AIR 네온 사인
-        ctx.fillStyle = '#dc2626'; ctx.fillRect(cx - 48, 125, 96, 28);
-        ctx.fillStyle = '#ffffff'; ctx.font = '900 14px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('● ON AIR', cx, 144);
-
-        // 마이크를 들고 당당히 웃는 콧수염 실루엣
-        ctx.save(); ctx.translate(cx, 310);
-        ctx.fillStyle = '#18181b';
-        ctx.beginPath(); ctx.arc(0, -35, 34, 0, Math.PI * 2); ctx.fill(); // 머리
-        ctx.beginPath(); ctx.roundRect(-42, 4, 84, 110, 18); ctx.fill(); // 정장 몸통
-        // 짙은 콧수염 + 환한 미소
-        ctx.fillStyle = '#facc15';
-        ctx.beginPath(); ctx.arc(0, -22, 16, 0.1 * Math.PI, 0.9 * Math.PI); ctx.fill();
-        ctx.fillStyle = '#09090b'; ctx.fillRect(-16, -32, 32, 7);
-        // 방송용 마이크
-        ctx.fillStyle = '#e4e4e7'; ctx.fillRect(28, -10, 8, 36);
-        ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(32, -14, 10, 0, Math.PI * 2); ctx.fill();
-
-        // Final Beat(ep_swallow) 후반부: 2023년 방송 심의 모자이크 박스 강타!
-        if (sc === 'ep_swallow' && state.ending.swallowProgress > 0.68) {
-          const cell = 11;
-          for (let my = -72; my < 6; my += cell) {
-            for (let mx = -38; mx < 38; mx += cell) {
-              const v = 35 + ((Math.abs(mx * 17 + my * 31) + Math.floor(state.time * 12) * 19) % 150);
-              ctx.fillStyle = `rgb(${v},${v},${v})`;
-              ctx.fillRect(mx, my, cell, cell);
-            }
-          }
-          ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.5;
-          ctx.strokeRect(-38, -72, 76, 78);
-        }
-        ctx.restore();
-
-        // 무대 위 흩날리는 꽃가루
-        for (const c of state.ending.confetti) {
-          ctx.fillStyle = c.c;
-          ctx.fillRect(c.x, c.y, 6, 10);
-        }
-        ctx.restore();
-
-        // 좌/우 희비 교차 경계선
-        ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(splitX, 0);
-        ctx.lineTo(splitX, H);
-        ctx.stroke();
-      } else if (sc === 'ep_hidden') {
-        // 히든 엔딩: 안개가 걷히고 밝아오는 아침의 42번 국도
-        const sky = ctx.createLinearGradient(0, 0, 0, H * 0.52);
-        sky.addColorStop(0, '#38bdf8');
-        sky.addColorStop(0.6, '#bae6fd');
-        sky.addColorStop(1, '#fef08a');
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, W, H * 0.52);
-
-        // 떠오르는 아침 해
-        ctx.fillStyle = 'rgba(254,249,195,0.92)';
-        ctx.beginPath();
-        ctx.arc(W / 2, H * 0.44, 52, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 산능선과 지면
-        ctx.fillStyle = '#14532d';
-        ctx.fillRect(0, H * 0.48, W, H * 0.52);
-
-        // 맑게 갠 42번 국도
+        ctx.translate(carX, roadY - 6);
         ctx.fillStyle = '#334155';
+        ctx.beginPath(); ctx.roundRect(-75, -24, 150, 34, 8); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.moveTo(-42, -24); ctx.lineTo(-22, -46); ctx.lineTo(28, -46); ctx.lineTo(48, -24); ctx.closePath(); ctx.fill();
+        // 바퀴
+        ctx.fillStyle = '#09090b';
+        ctx.beginPath(); ctx.arc(-44, 10, 14, 0, Math.PI * 2); ctx.arc(44, 10, 14, 0, Math.PI * 2); ctx.fill();
+        // 비상등 점멸
+        if (Math.floor(state.time * 4) % 2 === 0) {
+          ctx.fillStyle = 'rgba(245,158,11,0.9)';
+          ctx.beginPath(); ctx.arc(-74, -10, 7, 0, Math.PI * 2); ctx.arc(74, -10, 7, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 4. 진흙 논두렁 길 바닥 & 진흙 늪 구간
+      ctx.fillStyle = '#29221d';
+      ctx.fillRect(0, groundY, W, H - groundY);
+      ctx.fillStyle = '#1c1512';
+      ctx.fillRect(0, groundY + 14, W, H - groundY);
+
+      for (const mz of s.mudZones) {
+        const mx = mz * pxPerM - camX;
+        if (mx > -100 && mx < W + 100) {
+          ctx.fillStyle = 'rgba(15,23,42,0.72)';
+          ctx.beginPath(); ctx.ellipse(mx, groundY + 8, 66, 12, 0, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // 거리 표지판 (0m, 4m, 8m, 12m 깊은 논두렁 수풀)
+      const marks = [
+        { m: 0, label: '0m 국도 갓길' },
+        { m: 4, label: '4m 배수로' },
+        { m: 8, label: '8m 진흙 논두렁' },
+        { m: 12, label: '12m 깊은 풀숲 (목적지)' }
+      ];
+      ctx.font = 'bold 11px "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'center';
+      for (const mk of marks) {
+        const mx = mk.m * pxPerM - camX;
+        if (mx > -90 && mx < W + 90) {
+          ctx.strokeStyle = mk.m === 12 ? '#f59e0b' : 'rgba(148,163,184,0.35)';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(mx, groundY); ctx.lineTo(mx, groundY - 34); ctx.stroke();
+          ctx.fillStyle = mk.m === 12 ? '#fbbf24' : 'rgba(203,213,225,0.6)';
+          ctx.fillText(mk.label, mx, groundY - 40);
+        }
+      }
+
+      // 12m 지점 깊은 수풀 덤불 실루엣
+      const goalX = s.maxDist * pxPerM - camX;
+      if (goalX > -120 && goalX < W + 160) {
+        ctx.fillStyle = '#052e16';
+        for (let i = -2; i <= 3; i++) {
+          ctx.beginPath(); ctx.arc(goalX + i * 26, groundY - 12 - (i % 2) * 14, 42, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // 5. 뒤쪽 갈대·풀숲 레이어
+      drawReedsLayer(camX, groundY, false);
+
+      // 6. 플레이어(2D 측면 시점 킬러조 + 어두운 흔적/짐 실루엣)
+      ctx.save();
+      ctx.translate(playerScreenX, groundY);
+      const bob = s.crouching ? 0 : Math.abs(Math.sin(s.walkAnim)) * 5;
+
+      // 뒤로 끌고 가는 어두운 덮개(실루엣) — 웅크리면 풀숲 바닥에 납작 엎드림
+      ctx.fillStyle = '#090d14';
+      ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(-44, -9, 34, 11, -0.08, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      if (s.crouching) {
+        // 엎드려 숨은 자세 (풀숲 높이 아래로 바짝 낮춤)
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath(); ctx.roundRect(-20, -30, 38, 22, 10); ctx.fill();
+        ctx.beginPath(); ctx.arc(16, -24, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '900 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('🌿 은신', 0, -40);
+      } else {
+        // 무겁게 앞으로 기울여 걷는 2D 측면 자세
+        const legSwing = Math.sin(s.walkAnim) * 12;
+        ctx.strokeStyle = '#09090b'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, -34 - bob); ctx.lineTo(legSwing, -4); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -34 - bob); ctx.lineTo(-legSwing, -4); ctx.stroke();
+
+        // 코트 상체 (약간 숙인 자세)
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath(); ctx.roundRect(-12, -78 - bob, 28, 48, 8); ctx.fill();
+        // 뒤로 뻗어 끄는 팔
+        ctx.strokeStyle = '#27272a'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(-4, -64 - bob); ctx.lineTo(-26, -16); ctx.stroke();
+        // 머리 & 측면 콧수염 실루엣
+        ctx.fillStyle = '#27272a';
+        ctx.beginPath(); ctx.arc(8, -90 - bob, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#09090b';
+        ctx.fillRect(14, -88 - bob, 8, 4); // 콧수염 측면
+      }
+      ctx.restore();
+
+      // 7. 앞쪽 갈대·풀숲 레이어 (플레이어를 반쯤 가려 은신감 극대화)
+      drawReedsLayer(camX, groundY + 6, true);
+
+      // 8. 위쪽 42번 국도를 지나는 차량/순찰차 & 전조등 수색 빔
+      if (s.lightPhase === 'warn') {
+        const edgeX = s.lightDir < 0 ? W : 0;
+        const glow = ctx.createRadialGradient(edgeX, roadY, 10, edgeX, roadY, 190);
+        glow.addColorStop(0, s.lightType === 'police'
+          ? (Math.floor(state.time * 14) % 2 === 0 ? 'rgba(239,68,68,0.68)' : 'rgba(59,130,246,0.68)')
+          : 'rgba(254,240,138,0.62)');
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, roadY - 120, W, 320);
+      } else if (s.lightPhase === 'sweep') {
+        const sx = s.sweepX;
+        // 도로 위 차량 본체
+        ctx.fillStyle = s.lightType === 'police' ? '#e2e8f0' : '#1e293b';
+        ctx.beginPath(); ctx.roundRect(sx - 44, roadY - 26, 88, 22, 6); ctx.fill();
+        if (s.lightType === 'police') {
+          const fl = Math.floor(state.time * 16) % 2 === 0;
+          ctx.fillStyle = fl ? '#ef4444' : '#3b82f6';
+          ctx.fillRect(sx - 10, roadY - 32, 20, 6);
+        }
+        // 아래쪽 논두렁을 쓸고 지나가는 강렬한 전조등/탐조등 원뿔
+        const beamGrad = ctx.createLinearGradient(sx, roadY, sx, groundY + 40);
+        if (s.lightType === 'police') {
+          const fl = Math.floor(state.time * 16) % 2 === 0;
+          beamGrad.addColorStop(0, fl ? 'rgba(239,68,68,0.58)' : 'rgba(59,130,246,0.58)');
+          beamGrad.addColorStop(0.55, 'rgba(254,249,195,0.34)');
+          beamGrad.addColorStop(1, 'rgba(254,249,195,0.06)');
+        } else {
+          beamGrad.addColorStop(0, 'rgba(254,243,199,0.55)');
+          beamGrad.addColorStop(1, 'rgba(254,243,199,0.06)');
+        }
+        ctx.fillStyle = beamGrad;
         ctx.beginPath();
-        ctx.moveTo(W / 2 - 44, H * 0.48);
-        ctx.lineTo(W / 2 + 44, H * 0.48);
-        ctx.lineTo(W + 30, H);
-        ctx.lineTo(-30, H);
+        ctx.moveTo(sx - 22, roadY);
+        ctx.lineTo(sx + 22, roadY);
+        ctx.lineTo(sx + 135, groundY + 50);
+        ctx.lineTo(sx - 135, groundY + 50);
         ctx.closePath();
         ctx.fill();
+      }
 
-        ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = 4;
-        ctx.setLineDash([24, 24]);
+      // 발각 위험 붉은 비네트
+      if (s.suspicion > 5) {
+        ctx.fillStyle = `rgba(220,38,38,${(s.suspicion / 100) * 0.42})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // 빗줄기
+      drawRain('rgba(203,213,225,0.36)');
+    }
+
+    function drawReedsLayer(camX, baseY, isFront) {
+      const pxPerM = 115;
+      ctx.lineWidth = isFront ? 3 : 2;
+      for (const rd of state.side.reeds) {
+        if (rd.front !== isFront) continue;
+        const rx = rd.m * pxPerM - camX * (isFront ? 1.06 : 0.94);
+        if (rx < -30 || rx > W + 30) continue;
+        const sway = Math.sin(state.time * 2.4 + rd.m * 3) * 8 + rd.lean * 40;
+        ctx.strokeStyle = isFront ? '#0f2f1e' : '#082013';
         ctx.beginPath();
-        ctx.moveTo(W / 2, H * 0.5);
-        ctx.lineTo(W / 2, H);
+        ctx.moveTo(rx, baseY);
+        ctx.quadraticCurveTo(rx + sway * 0.5, baseY - rd.h * 0.55, rx + sway, baseY - rd.h);
         ctx.stroke();
-        ctx.setLineDash([]);
-
-        // 정지선 앞에 멈춰 선 차량
-        drawPlayerCar(W / 2, H * 0.64, false, false);
       }
     }
 
@@ -2051,19 +2507,24 @@
 
       // 헤드라이트 (Ch2부터 우측 파손 연출)
       ctx.fillStyle = '#fef08a';
-      ctx.fillRect(-18, -39, 10, 5);
-      if (!brokenRight) {
-        ctx.fillStyle = '#fef08a';
-        ctx.fillRect(8, -39, 10, 5);
-      } else {
-        ctx.fillStyle = Math.sin(state.time * 28) > 0.65 ? '#fde047' : '#475569';
-        ctx.fillRect(8, -39, 10, 5);
-      }
+      ctx.fillRect(-18, -39, 10, 4);
+      ctx.fillStyle = brokenRight ? '#475569' : '#fef08a';
+      ctx.fillRect(8, -39, 10, 4);
 
-      // 붉은 미등
-      ctx.fillStyle = '#ef4444';
-      ctx.fillRect(-18, 34, 11, 4);
-      ctx.fillRect(7, 34, 11, 4);
+      // 붉은 미등 (브레이크 작동 시 강렬한 제동등 점등)
+      if (state.keys.brake) {
+        ctx.save();
+        ctx.shadowColor = '#ff1e1e';
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = '#ff3b3b';
+        ctx.fillRect(-19, 33, 13, 6);
+        ctx.fillRect(6, 33, 13, 6);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(-18, 34, 11, 4);
+        ctx.fillRect(7, 34, 11, 4);
+      }
       ctx.restore();
     }
 
@@ -2099,7 +2560,7 @@
 
     function drawRearviewMirror() {
       const mx = W / 2, my = 114;
-      const clarity = state.ch === 'ch1' ? 0.22 : state.ch === 'ch2' ? 0.5 : state.ch === 'ch3' ? 0.78 : 1.0;
+      const clarity = state.ch === 'ch1' ? 0.22 : state.ch === 'ch2' ? 0.62 : 1.0;
       ctx.save();
       ctx.translate(mx, my);
       ctx.fillStyle = '#090d16';
@@ -2141,26 +2602,207 @@
 
         ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.roundRect(-22, -38, 44, 76, 8); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#1e3a8a'; ctx.fillRect(-21, -14, 42, 26); // 경찰 도색
-        ctx.fillStyle = flash ? '#ef4444' : '#3b82f6'; ctx.fillRect(-14, -6, 13, 6);
-        ctx.fillStyle = !flash ? '#3b82f6' : '#ef4444'; ctx.fillRect(1, -6, 13, 6);
-      } else if (o.kind === 'barricade' || o.kind === 'guardrail') {
-        ctx.fillStyle = '#f59e0b'; ctx.fillRect(-48, -11, 96, 22);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-16, -20, 32, 14);
+        ctx.fillRect(-15, 12, 30, 11);
+        // 지붕 경광등 바
+        ctx.fillStyle = flash ? '#ef4444' : '#7f1d1d'; ctx.fillRect(-16, -4, 15, 7);
+        ctx.fillStyle = !flash ? '#3b82f6' : '#1e3a8a'; ctx.fillRect(1, -4, 15, 7);
+        ctx.fillStyle = '#1e293b'; ctx.font = '900 8px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('POLICE', 0, 10);
+      } else if (o.kind === 'barricade') {
+        // 경찰 검문소 바리케이드
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#09090b'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-46, -12, 92, 24, 4); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#18181b';
-        for (let bx = -40; bx < 44; bx += 20) ctx.fillRect(bx, -11, 10, 22);
-        ctx.fillStyle = '#ef4444';
-        ctx.beginPath(); ctx.arc(-44, 0, 6, 0, Math.PI * 2); ctx.arc(44, 0, 6, 0, Math.PI * 2); ctx.fill();
-      } else {
-        ctx.fillStyle = '#09090b'; ctx.strokeStyle = 'rgba(239,68,68,0.6)'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(0, -12, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.roundRect(-13, -2, 26, 24, 6); ctx.fill(); ctx.stroke();
+        for (let sx = -36; sx <= 28; sx += 22) ctx.fillRect(sx, -11, 10, 22);
+        ctx.fillStyle = Math.floor(state.time * 10) % 2 === 0 ? '#ef4444' : '#f97316';
+        ctx.beginPath(); ctx.arc(-40, -14, 5, 0, Math.PI * 2); ctx.arc(40, -14, 5, 0, Math.PI * 2); ctx.fill();
+      } else if (o.kind === 'raincoat') {
+        // 빗속 우비 입은 보행자 실루엣
+        ctx.fillStyle = '#09090b'; ctx.strokeStyle = 'rgba(254,240,138,0.65)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(0, -14, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ca8a04';
+        ctx.beginPath(); ctx.moveTo(-14, 22); ctx.lineTo(-9, -4); ctx.lineTo(9, -4); ctx.lineTo(14, 22); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (o.kind === 'umbrella') {
+        // 뒤집히거나 펼쳐진 우산
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(0, 0, 20, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 18); ctx.stroke();
+      } else if (o.kind === 'shoe') {
+        // 진흙 묻은 구두 한 짝
+        ctx.fillStyle = '#1c1917'; ctx.strokeStyle = '#a8a29e'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(0, 0, 14, 8, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath(); ctx.arc(6, 2, 4, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
     }
+
     function drawRain(color) {
       ctx.strokeStyle = color; ctx.lineWidth = 1.2; ctx.beginPath();
       for (const r of state.rain) { ctx.moveTo(r.x, r.y); ctx.lineTo(r.x - 3, r.y + r.len); }
       ctx.stroke();
+    }
+
+    // 엔딩 시네마틱 씬 렌더링 (법정, 50:50 희비교차, 스튜디오 잠식·모자이크, 배드/히든 엔딩)
+    function drawEndingScene() {
+      const meta = state.ending.meta;
+      if (!meta) return;
+      const beat = meta.beats[state.ending.beatIdx];
+      const sc = beat.scene;
+
+      if (sc === 'ep_dawn') {
+        // 1991.08.04 정선 42번 국도 새벽 & BAC 0.26%
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#090d16'); sky.addColorStop(0.55, '#1e293b'); sky.addColorStop(1, '#09140e');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        // 12m 논두렁 수풀 실루엣
+        ctx.fillStyle = '#061a10';
+        for (let i = 0; i < 12; i++) {
+          ctx.beginPath(); ctx.arc(i * 48, 430 + (i % 2) * 16, 46, 0, Math.PI * 2); ctx.fill();
+        }
+        // 음주측정 수치 디스플레이
+        ctx.fillStyle = 'rgba(0,0,0,0.72)';
+        ctx.strokeStyle = 'rgba(239,68,68,0.6)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(W / 2 - 125, 220, 250, 96, 14); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 12px "Noto Sans KR", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('7시간 후 음주측정 결과', W / 2, 248);
+        ctx.fillStyle = '#ef4444'; ctx.font = '900 38px "Black Han Sans", sans-serif';
+        ctx.fillText('BAC 0.26%', W / 2, 296);
+        drawRain('rgba(186,230,253,0.32)');
+      } else if (sc === 'ep_court') {
+        // 법정 & 집행유예 판결
+        ctx.fillStyle = '#140f0c'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#2b1d14'; ctx.fillRect(0, 390, W, 360);
+        // 법대 및 법봉
+        ctx.save();
+        ctx.translate(W / 2, 310);
+        const swing = Math.sin(state.time * 6) * 0.14;
+        ctx.rotate(-0.35 + swing);
+        ctx.fillStyle = '#78350f'; ctx.fillRect(-10, -10, 120, 14);
+        ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.roundRect(-42, -32, 46, 58, 6); ctx.fill();
+        ctx.restore();
+        // 판결 도장 박스
+        ctx.save();
+        ctx.translate(W / 2, 420); ctx.rotate(-0.08);
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4;
+        ctx.strokeRect(-145, -34, 290, 68);
+        ctx.fillStyle = '#fca5a5'; ctx.font = '900 22px "Black Han Sans", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('징역 2년 · 집행유예 3년', 0, 8);
+        ctx.restore();
+      } else if (sc === 'ep_split' || sc === 'ep_swallow') {
+        // 50:50 희비 교차 (ep_swallow에서는 우측 방송 무대가 좌측 비극을 점차 밀어냄)
+        const splitX = sc === 'ep_swallow' ? (W / 2) * (1 - state.ending.swallowProgress * 0.92) : W / 2;
+
+        // [좌측] 피해자 가족의 파탄 (빗속 영정 & 떨어지는 흰 국화 꽃잎)
+        ctx.save();
+        ctx.beginPath(); ctx.rect(0, 0, splitX, H); ctx.clip();
+        ctx.fillStyle = '#090b10'; ctx.fillRect(0, 0, W / 2, H);
+        // 영정 액자
+        const fx = splitX * 0.5;
+        ctx.fillStyle = '#18181b'; ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 4;
+        ctx.fillRect(fx - 52, 230, 104, 132); ctx.strokeRect(fx - 52, 230, 104, 132);
+        // 검은 추모 리본
+        ctx.strokeStyle = '#020617'; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(fx - 52, 265); ctx.lineTo(fx - 15, 230); ctx.moveTo(fx + 52, 265); ctx.lineTo(fx + 15, 230); ctx.stroke();
+        // 국화 꽃잎
+        ctx.fillStyle = 'rgba(248,250,252,0.82)';
+        for (const pt of state.ending.petals) {
+          ctx.beginPath(); ctx.ellipse(pt.x, pt.y, pt.sz, pt.sz * 0.55, state.time, 0, Math.PI * 2); ctx.fill();
+        }
+        drawRain('rgba(148,163,184,0.35)');
+        ctx.restore();
+
+        // [우측] 화려한 방송 무대 (ON AIR & 스포트라이트 & 당당히 웃는 킬러조)
+        ctx.save();
+        ctx.beginPath(); ctx.rect(splitX, 0, W - splitX, H); ctx.clip();
+        const sg = ctx.createLinearGradient(splitX, 0, W, H);
+        sg.addColorStop(0, '#4c1d95'); sg.addColorStop(0.5, '#be185d'); sg.addColorStop(1, '#1e1b4b');
+        ctx.fillStyle = sg; ctx.fillRect(splitX, 0, W - splitX, H);
+
+        const rx = splitX + (W - splitX) * 0.5;
+        // 스포트라이트 원뿔
+        ctx.fillStyle = 'rgba(254,240,138,0.22)';
+        ctx.beginPath(); ctx.moveTo(rx, 0); ctx.lineTo(rx - 150, H); ctx.lineTo(rx + 150, H); ctx.closePath(); ctx.fill();
+
+        // ON AIR 네온 사인
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath(); ctx.roundRect(rx - 54, 155, 108, 32, 6); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 16px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('● ON AIR', rx, 177);
+
+        // 스튜디오 무대 위 콧수염 킬러조 캐릭터 (마이크 & 환한 웃음)
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.roundRect(rx - 44, 340, 88, 130, 18); ctx.fill(); // 양복
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(rx, 345); ctx.lineTo(rx - 9, 415); ctx.lineTo(rx + 9, 415); ctx.closePath(); ctx.fill(); // 넥타이
+        ctx.fillStyle = '#fed7aa'; ctx.beginPath(); ctx.arc(rx, 295, 38, 0, Math.PI * 2); ctx.fill(); // 얼굴
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath(); ctx.arc(rx, 276, 36, Math.PI, 0); ctx.fill(); // 머리
+        ctx.fillRect(rx - 18, 290, 8, 4); ctx.fillRect(rx + 10, 290, 8, 4); // 눈웃음
+        ctx.fillRect(rx - 16, 305, 32, 7); // 짙은 콧수염
+        ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(rx, 314, 12, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke(); // 미소
+        // 마이크
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(rx + 28, 332, 6, 34);
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(rx + 31, 326, 9, 0, Math.PI * 2); ctx.fill();
+
+        // 2023년 얼굴 모자이크 처리 (ep_swallow 후반)
+        if (sc === 'ep_swallow' && state.ending.swallowProgress > 0.65) {
+          const mSize = 11;
+          for (let my = 256; my < 336; my += mSize) {
+            for (let mx = rx - 40; mx < rx + 40; mx += mSize) {
+              const shade = 140 + ((mx * 7 + my * 13) % 85);
+              ctx.fillStyle = `rgb(${shade},${shade - 18},${shade - 32})`;
+              ctx.fillRect(mx, my, mSize, mSize);
+            }
+          }
+          ctx.fillStyle = 'rgba(0,0,0,0.75)';
+          ctx.fillRect(rx - 62, 342, 124, 22);
+          ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px "Noto Sans KR", sans-serif';
+          ctx.fillText('심의 의견 모자이크', rx, 357);
+        }
+
+        // 꽃가루
+        for (const cf of state.ending.confetti) {
+          ctx.fillStyle = cf.c;
+          ctx.fillRect(cf.x, cf.y, 7, 4);
+        }
+        ctx.restore();
+
+        // 중앙 분할 경계선
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(splitX, 0); ctx.lineTo(splitX, H); ctx.stroke();
+      } else if (sc === 'ep_bad') {
+        // 배드 엔딩: 붉고 푸른 사이렌 섬광 + 빗속 42번 국도
+        ctx.fillStyle = '#05070b'; ctx.fillRect(0, 0, W, H);
+        const blink = Math.floor(state.time * 8) % 2 === 0;
+        const rg = ctx.createRadialGradient(W * 0.3, 280, 10, W * 0.3, 280, 260);
+        rg.addColorStop(0, blink ? 'rgba(239,68,68,0.65)' : 'rgba(239,68,68,0.12)');
+        rg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+        const bg = ctx.createRadialGradient(W * 0.7, 280, 10, W * 0.7, 280, 260);
+        bg.addColorStop(0, !blink ? 'rgba(59,130,246,0.65)' : 'rgba(59,130,246,0.12)');
+        bg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+        drawRain('rgba(203,213,225,0.45)');
+      } else if (sc === 'ep_hidden') {
+        // 히든 엔딩: 안개가 걷힌 맑은 아침의 42번 국도
+        const sky = ctx.createLinearGradient(0, 0, 0, 380);
+        sky.addColorStop(0, '#0284c7'); sky.addColorStop(0.65, '#7dd3fc'); sky.addColorStop(1, '#fef3c7');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 380);
+        // 아침 태양
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(W / 2, 270, 52, 0, Math.PI * 2); ctx.fill();
+        // 푸른 들판 & 직선 국도
+        ctx.fillStyle = '#15803d'; ctx.fillRect(0, 340, W, H - 340);
+        ctx.fillStyle = '#334155';
+        ctx.beginPath(); ctx.moveTo(W / 2 - 44, 340); ctx.lineTo(W / 2 + 44, 340); ctx.lineTo(W + 30, H); ctx.lineTo(-30, H); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.setLineDash([22, 22]);
+        ctx.beginPath(); ctx.moveTo(W / 2, 345); ctx.lineTo(W / 2, H); ctx.stroke();
+        ctx.setLineDash([]);
+      }
     }
 
     /*************************************************************************
@@ -2235,9 +2877,13 @@
 
     const bindHold = (id, key) => {
       const b = document.getElementById(id);
-      b.addEventListener('pointerdown', () => state.keys[key] = true);
-      b.addEventListener('pointerup', () => state.keys[key] = false);
-      b.addEventListener('pointerleave', () => state.keys[key] = false);
+      if (!b) return;
+      const down = (e) => { e.preventDefault(); e.stopPropagation(); audio.init(); state.keys[key] = true; };
+      const up = (e) => { e.preventDefault(); e.stopPropagation(); state.keys[key] = false; };
+      b.addEventListener('pointerdown', down);
+      b.addEventListener('pointerup', up);
+      b.addEventListener('pointerleave', up);
+      b.addEventListener('pointercancel', up);
     };
     bindHold('touch-left', 'left');
     bindHold('touch-right', 'right');
